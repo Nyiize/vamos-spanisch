@@ -45,6 +45,8 @@ input,select{font-family:var(--font);font-size:inherit}
 .streak-badge,.xp-badge{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:700}
 .streak-badge{background:var(--amber-light);color:#b45309}
 .xp-badge{background:var(--accent-light);color:var(--accent)}
+.lang-toggle{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800;background:var(--surface2);color:var(--text);border:2px solid var(--border);cursor:pointer;transition:var(--transition);letter-spacing:.5px}
+.lang-toggle:hover{border-color:var(--accent);background:var(--accent-light)}
 
 /* Nav */
 .nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:8px 0 env(safe-area-inset-bottom,8px);z-index:100;display:flex;justify-content:center}
@@ -389,13 +391,14 @@ input,select{font-family:var(--font);font-size:inherit}
   <div class="header">
     <div class="logo">Vamos<span>.</span></div>
     <div class="header-stats">
+      <button class="lang-toggle" id="lang-toggle" onclick="toggleLang()">DE</button>
       <div class="streak-badge">&#128293; <span id="streak-count">0</span></div>
       <div class="xp-badge">&#9733; <span id="xp-count">0</span></div>
     </div>
   </div>
   <div class="welcome">
     <h2 id="welcome-text">Hola, Matthias!</h2>
-    <p>In 8 Wochen fliessend Spanisch sprechen.</p>
+    <p id="welcome-sub">In 8 Wochen fliessend Spanisch sprechen.</p>
   </div>
   <div class="daily-goal">
     <div class="daily-goal-label">Tagesziel: <span id="daily-done">0</span> / <span id="daily-target">12</span> Woerter</div>
@@ -490,7 +493,7 @@ input,select{font-family:var(--font);font-size:inherit}
         <div class="flashcard-lang" id="fc-front-lang"></div>
         <div class="flashcard-word" id="fc-front-word"></div>
         <div class="flashcard-example" id="fc-front-example"></div>
-        <div class="flashcard-hint">Antippen zum Umdrehen</div>
+        <div class="flashcard-hint" id="fc-hint">Antippen zum Umdrehen</div>
       </div>
       <div class="flashcard-face flashcard-back">
         <div class="flashcard-lang" id="fc-back-lang"></div>
@@ -544,7 +547,7 @@ input,select{font-family:var(--font);font-size:inherit}
 <!-- SPRINT -->
 <div class="screen" id="screen-sprint">
   <div class="learn-header">
-    <button class="back-btn" onclick="endSprint()">&#8592; Beenden</button>
+    <button class="back-btn" onclick="endSprint()" id="sprint-back-btn">&#8592; Beenden</button>
     <h3>Sprint</h3>
   </div>
   <div class="sprint-timer">
@@ -731,521 +734,781 @@ input,select{font-family:var(--font);font-size:inherit}
 
 <script>
 // ============================================================
+// LANGUAGE SYSTEM — DE/EN toggle
+// ============================================================
+let LANG=localStorage.getItem('vamos_lang')||'de';
+
+const UI_TEXT={
+  de:{
+    back:"Zurueck",check:"Pruefen",again:"Nochmal",end:"Beenden",next:"Weiter",
+    flashcards:"Karteikarten",quiz:"Quiz",write:"Schreiben",sprint:"Sprint",
+    conversation:"Konversation",conjugation:"Konjugation",sentenceBuild:"Satzbau",
+    cloze:"Lueckentext",translate:"Uebersetzen",listen:"Zuhoeren",
+    translateDesc:"Ganze Saetze frei formulieren",listenDesc:"Hoerverstehen trainieren",
+    convDesc:"Echte Dialoge ueben",conjDesc:"Verbformen trainieren",
+    buildDesc:"Saetze zusammenbauen",clozeDesc:"Woerter im Kontext",
+    flashcardsDesc:"Spaced Repetition",quizDesc:"Multiple Choice",
+    writeDesc:"Woerter eintippen",sprintDesc:"60 Sek. Challenge",
+    fastBadge:"Schnellster Weg",fluencyBadge:"Fuer Fluency",
+    navHome:"Home",navWords:"Woerter",navProfile:"Profil",
+    learned:"Gelernt",perfect:"Perfekt",accuracy:"Quote",dialogues:"Dialoge",
+    dailyLabel:"Tagesziel:",words:"Woerter",
+    dailyDone:"Tagesziel erreicht!",dailyHalf:"Gut dabei!",dailyStart:"Los geht's!",
+    welcomeTitle:"Hola, Matthias!",welcomeSub:"In 8 Wochen fliessend Spanisch sprechen.",
+    recommendedSession:"Empfohlene Session starten",
+    recommendedDesc:"Optimaler Mix: Wiederholen → Uebersetzen → Dialog",
+    dsReview:"Review",dsTranslate:"Uebersetzen",dsDialog:"Dialog",
+    wordsDue:"Woerter faellig",reviewNow:"Jetzt wiederholen fuer maximalen Lernerfolg",
+    errorsToReview:"Fehler zum Wiederholen",
+    grammarTitle:"Grammatik-Muster",categoriesTitle:"Kategorien",
+    flipHint:"Antippen zum Umdrehen",
+    ratingAgain:"Nochmal",ratingHard:"Schwer",ratingOk:"Gut",ratingEasy:"Leicht",
+    d2e:"Deutsch → Spanisch",e2d:"Spanisch → Deutsch",
+    typePlaceholder:"Antwort eintippen...",
+    sprintPoints:"Punkte:",sprintStreak:"Streak:",
+    sprintWrong:"Falsch",sprintRight:"Richtig",
+    convAnswer:"Antworten",convHintShow:"Hinweis zeigen",convHint:"Hinweis:",
+    convPlaceholder:"Deine Antwort auf Spanisch...",
+    clozeHintLabel:"Hinweis:",
+    buildInstruction:"Tippe die Woerter in der richtigen Reihenfolge",
+    buildTapWords:"Tippe die Woerter",
+    conjPresente:"Presente (Gegenwart)",
+    trPlaceholder:"Spanische Uebersetzung eintippen...",
+    trTip:"Schreibe den ganzen Satz auf Spanisch",
+    listenPrompt:"Schreibe den gehoerten Satz auf Spanisch.",
+    listenPlaceholder:"Den gehoerten Satz eintippen...",
+    listenSlow:"Langsam",listenNormal:"Normal",listenFast:"Schnell",
+    correct:"Richtig",wrong:"Falsch",
+    perfectMsg:"Perfekt!",almostMsg:"Fast perfekt!",idealMsg:"Ideal:",
+    yourAnswer:"Deine Antwort:",correctAnswer:"Richtig:",alsoAccepted:"Auch akzeptiert:",
+    understandable:"Deine Version war verstaendlich",
+    correctWouldBe:"Richtig waere:",
+    allCorrect:"Alle richtig!",reviewForms:"Schau dir die Formen nochmal an",
+    resultsKeepGoing:"Weiter ueben!",resultsOkay:"Ganz okay!",resultsGood:"Gut gemacht!",
+    resultsGreat:"Super!",resultsPerfect:"Perfekt!",
+    resultsOf:"von",resultsCorrectLabel:"richtig",resultsPoints:"Punkte!",
+    resultsCorrect:"Richtig",resultsWrong:"Falsch",resultsAccuracy:"Quote",
+    profileAvatar:"M",profileName:"Matthias",
+    sessions:"Sessions",totalXP:"Total XP",streak:"Streak",
+    vocabulary:"Wortschatz",achievements:"Erfolge",
+    masteryNew:"Neu",masteryLearning:"Lernen",masteryFamiliar:"Bekannt",
+    masteryKnown:"Sicher",masteryMastered:"Gemeistert",
+    resetBtn:"Zuruecksetzen",resetConfirm:"Fortschritt loeschen?",
+    searchPlaceholder:"Suche...",all:"Alle",
+    levelUp:"Weiter so!",levelUpBtn:"Weiter",
+    noMistakes:"Keine Fehler zum Wiederholen!",
+    listenPartial:"Teilweise richtig.",
+    listenSentenceWas:"Der Satz war:",listenMeaning:"Bedeutung:",
+    wordListTitle:"Woerter",
+    frontLang:"DEUTSCH",backLang:"ESPANOL",
+    weekLabel:"Woche",dayLabel:"Tag",
+    // Curriculum
+    currW1:"Erste Schritte",currW2:"Ueberleben",currW3:"Grundwortschatz",currW4:"Alltagsgespraeche",
+    currW5:"Vergangenheit",currW6:"Konversation",currW7:"Ausbau",currW8:"Fliessend",
+    // Categories
+    catSaludos:"Begruessungen",catPronombres:"Pronomen",catVerbos:"Verben",
+    catNumeros:"Zahlen & Zeit",catFamilia:"Familie & Leute",catComida:"Essen & Trinken",
+    catCasa:"Haus & Objekte",catCiudad:"Stadt & Transport",catTrabajo:"Arbeit & Business",
+    catAdjetivos:"Adjektive",catAdverbios:"Adverbien",catPreguntas:"Fragewoerter",
+    catCuerpo:"Koerper",catNaturaleza:"Natur & Wetter",catEmociones:"Gefuehle",
+    catAusdruecke:"Ausdruecke",catFarben:"Farben",catBildung:"Bildung & Freizeit",
+    // Achievements
+    achFirst:"Erster Schritt",achTen:"Zehn!",achFifty:"Halbzeit",achHundred:"Centenario",
+    achAll:"Completo!",achStreak3:"3-Tage-Streak",achStreak7:"Wochenkrieger",
+    achStreak30:"Monatsmeister",achMaster10:"10 gemeistert",achSprint50:"Sprint-Star",
+    achConv5:"Plauderer",achConv20:"Konversationsprofi",achConj5:"Konjugator",
+    achXP1000:"XP-Jaeger",achSessions20:"Stammgast",
+    // Dialogue titles
+    dlgRestaurant:"Im Restaurant bestellen",dlgWay:"Nach dem Weg fragen",
+    dlgSupermarket:"Im Supermarkt einkaufen",dlgParty:"Sich vorstellen auf einer Party",
+    dlgDoctor:"Beim Arzt",dlgTaxi:"Ein Taxi nehmen",dlgCafe:"Im Café bestellen",
+    dlgApartment:"Eine Wohnung besichtigen",
+    // Grammar
+    gramSer:"SER vs ESTAR",gramGustar:"GUSTAR (gefallen)",gramIr:"IR + A + Infinitiv (Zukunft)",
+    gramTener:"TENER QUE + Infinitiv (muessen)",gramNo:"Verneinung: NO vor dem Verb",
+    gramQuestions:"Fragen: Gleiche Wortstellung!",
+  },
+  en:{
+    back:"Back",check:"Check",again:"Again",end:"End",next:"Next",
+    flashcards:"Flashcards",quiz:"Quiz",write:"Write",sprint:"Sprint",
+    conversation:"Conversation",conjugation:"Conjugation",sentenceBuild:"Sentence Build",
+    cloze:"Fill in the Blank",translate:"Translate",listen:"Listen",
+    translateDesc:"Freely form full sentences",listenDesc:"Train listening comprehension",
+    convDesc:"Practice real dialogues",conjDesc:"Train verb forms",
+    buildDesc:"Build sentences",clozeDesc:"Words in context",
+    flashcardsDesc:"Spaced Repetition",quizDesc:"Multiple Choice",
+    writeDesc:"Type words",sprintDesc:"60 sec challenge",
+    fastBadge:"Fastest Way",fluencyBadge:"For Fluency",
+    navHome:"Home",navWords:"Words",navProfile:"Profile",
+    learned:"Learned",perfect:"Perfect",accuracy:"Accuracy",dialogues:"Dialogues",
+    dailyLabel:"Daily goal:",words:"words",
+    dailyDone:"Daily goal reached!",dailyHalf:"On track!",dailyStart:"Let's go!",
+    welcomeTitle:"Hola!",welcomeSub:"Learn to speak Spanish fluently in 8 weeks.",
+    recommendedSession:"Start recommended session",
+    recommendedDesc:"Optimal mix: Review → Translate → Dialogue",
+    dsReview:"Review",dsTranslate:"Translate",dsDialog:"Dialogue",
+    wordsDue:"words due",reviewNow:"Review now for maximum retention",
+    errorsToReview:"errors to review",
+    grammarTitle:"Grammar Patterns",categoriesTitle:"Categories",
+    flipHint:"Tap to flip",
+    ratingAgain:"Again",ratingHard:"Hard",ratingOk:"Good",ratingEasy:"Easy",
+    d2e:"English → Spanish",e2d:"Spanish → English",
+    typePlaceholder:"Type your answer...",
+    sprintPoints:"Points:",sprintStreak:"Streak:",
+    sprintWrong:"Wrong",sprintRight:"Correct",
+    convAnswer:"Answer",convHintShow:"Show hint",convHint:"Hint:",
+    convPlaceholder:"Your answer in Spanish...",
+    clozeHintLabel:"Hint:",
+    buildInstruction:"Tap the words in the correct order",
+    buildTapWords:"Tap the words",
+    conjPresente:"Presente (Present Tense)",
+    trPlaceholder:"Type the Spanish translation...",
+    trTip:"Write the full sentence in Spanish",
+    listenPrompt:"Write the sentence you heard in Spanish.",
+    listenPlaceholder:"Type the sentence you heard...",
+    listenSlow:"Slow",listenNormal:"Normal",listenFast:"Fast",
+    correct:"Correct",wrong:"Wrong",
+    perfectMsg:"Perfect!",almostMsg:"Almost perfect!",idealMsg:"Ideal:",
+    yourAnswer:"Your answer:",correctAnswer:"Correct:",alsoAccepted:"Also accepted:",
+    understandable:"Your version was understandable",
+    correctWouldBe:"Correct would be:",
+    allCorrect:"All correct!",reviewForms:"Review the forms again",
+    resultsKeepGoing:"Keep going!",resultsOkay:"Not bad!",resultsGood:"Well done!",
+    resultsGreat:"Great!",resultsPerfect:"Perfect!",
+    resultsOf:"of",resultsCorrectLabel:"correct",resultsPoints:"Points!",
+    resultsCorrect:"Correct",resultsWrong:"Wrong",resultsAccuracy:"Accuracy",
+    profileAvatar:"V",profileName:"Learner",
+    sessions:"Sessions",totalXP:"Total XP",streak:"Streak",
+    vocabulary:"Vocabulary",achievements:"Achievements",
+    masteryNew:"New",masteryLearning:"Learning",masteryFamiliar:"Familiar",
+    masteryKnown:"Known",masteryMastered:"Mastered",
+    resetBtn:"Reset",resetConfirm:"Delete all progress?",
+    searchPlaceholder:"Search...",all:"All",
+    levelUp:"Keep it up!",levelUpBtn:"Continue",
+    noMistakes:"No errors to review!",
+    listenPartial:"Partially correct.",
+    listenSentenceWas:"The sentence was:",listenMeaning:"Meaning:",
+    wordListTitle:"Words",
+    frontLang:"ENGLISH",backLang:"ESPANOL",
+    weekLabel:"Week",dayLabel:"Day",
+    // Curriculum
+    currW1:"First Steps",currW2:"Survival",currW3:"Core Vocabulary",currW4:"Daily Conversations",
+    currW5:"Past Tense",currW6:"Conversation",currW7:"Expansion",currW8:"Fluency",
+    // Categories
+    catSaludos:"Greetings",catPronombres:"Pronouns",catVerbos:"Verbs",
+    catNumeros:"Numbers & Time",catFamilia:"Family & People",catComida:"Food & Drinks",
+    catCasa:"Home & Objects",catCiudad:"City & Transport",catTrabajo:"Work & Business",
+    catAdjetivos:"Adjectives",catAdverbios:"Adverbs",catPreguntas:"Question Words",
+    catCuerpo:"Body",catNaturaleza:"Nature & Weather",catEmociones:"Emotions",
+    catAusdruecke:"Expressions",catFarben:"Colors",catBildung:"Education & Leisure",
+    // Achievements
+    achFirst:"First Step",achTen:"Ten!",achFifty:"Halfway",achHundred:"Centenario",
+    achAll:"Completo!",achStreak3:"3-Day Streak",achStreak7:"Week Warrior",
+    achStreak30:"Month Master",achMaster10:"10 mastered",achSprint50:"Sprint Star",
+    achConv5:"Chatterbox",achConv20:"Conversation Pro",achConj5:"Conjugator",
+    achXP1000:"XP Hunter",achSessions20:"Regular",
+    // Dialogue titles
+    dlgRestaurant:"Ordering at a restaurant",dlgWay:"Asking for directions",
+    dlgSupermarket:"Shopping at the supermarket",dlgParty:"Introducing yourself at a party",
+    dlgDoctor:"At the doctor",dlgTaxi:"Taking a taxi",dlgCafe:"Ordering at a cafe",
+    dlgApartment:"Viewing an apartment",
+    // Grammar
+    gramSer:"SER vs ESTAR",gramGustar:"GUSTAR (to like)",gramIr:"IR + A + Infinitive (Future)",
+    gramTener:"TENER QUE + Infinitive (must)",gramNo:"Negation: NO before the verb",
+    gramQuestions:"Questions: Same word order!",
+  }
+};
+
+function t(key){return UI_TEXT[LANG][key]||UI_TEXT.de[key]||key}
+
+function toggleLang(){
+  LANG=LANG==='de'?'en':'de';
+  localStorage.setItem('vamos_lang',LANG);
+  // Reload state for the new language (separate progress)
+  loadState();
+  document.getElementById('lang-toggle').textContent=LANG.toUpperCase();
+  updateStaticUI();
+  // Re-render current view
+  const activeScreen=document.querySelector('.screen.active');
+  if(activeScreen){
+    const id=activeScreen.id.replace('screen-','');
+    if(id==='home')renderHome();
+    else if(id==='words')renderWords();
+    else if(id==='profile')renderProfile();
+  }
+}
+
+function updateStaticUI(){
+  // Update nav labels
+  document.getElementById('nav-home').innerHTML=document.getElementById('nav-home').querySelector('svg').outerHTML+t('navHome');
+  document.getElementById('nav-words').innerHTML=document.getElementById('nav-words').querySelector('svg').outerHTML+t('navWords');
+  document.getElementById('nav-profile').innerHTML=document.getElementById('nav-profile').querySelector('svg').outerHTML+t('navProfile');
+  // Update lang toggle display
+  document.getElementById('lang-toggle').textContent=LANG.toUpperCase();
+  // Update all back buttons
+  document.querySelectorAll('.back-btn').forEach(btn=>{
+    const isEnd=btn.id==='sprint-back-btn';
+    btn.innerHTML=isEnd?`&#8592; ${t('end')}`:`&#8592; ${t('back')}`;
+  });
+  // Update screen headers
+  const headerMap={
+    'screen-quiz':['h3','quiz'],'screen-write':['h3','write'],'screen-sprint':['h3','sprint'],
+    'screen-conv':['#conv-title','conversation'],'screen-cloze':['h3','cloze'],
+    'screen-build':['h3','sentenceBuild'],'screen-conj':['h3','conjugation'],
+    'screen-translate':['h3','translate'],'screen-listen':['h3','listen'],
+  };
+  for(const[screenId,[sel,key]] of Object.entries(headerMap)){
+    const screen=document.getElementById(screenId);
+    if(screen){
+      const h=sel.startsWith('#')?screen.querySelector(sel):screen.querySelector('.learn-header '+sel);
+      if(h&&!h.id)h.textContent=t(key);
+    }
+  }
+  // Update sprint buttons
+  const sprintNo=document.getElementById('sprint-no');
+  const sprintYes=document.getElementById('sprint-yes');
+  if(sprintNo)sprintNo.innerHTML=`&#10008; ${t('sprintWrong')}`;
+  if(sprintYes)sprintYes.innerHTML=`&#10004; ${t('sprintRight')}`;
+  // Update sprint score label
+  const scoreLabel=document.querySelector('.sprint-score');
+  if(scoreLabel){
+    scoreLabel.innerHTML=`${t('sprintPoints')} <span id="sprint-score">${sprintScore||0}</span> | ${t('sprintStreak')} <span id="sprint-streak">${sprintStreak||0}</span>`;
+  }
+  // Update check/submit buttons
+  document.querySelectorAll('.write-submit').forEach(btn=>{
+    if(!btn.id||btn.id==='write-submit'||btn.id==='tr-submit'||btn.id==='listen-submit')btn.textContent=t('check');
+  });
+  document.getElementById('sb-check').textContent=t('check');
+  document.getElementById('conj-check').textContent=t('check');
+  // Update listen speed buttons
+  const speedBtns=document.querySelectorAll('.listen-speed button');
+  if(speedBtns.length>=3){
+    speedBtns[0].textContent=t('listenSlow');
+    speedBtns[1].textContent=t('listenNormal');
+    speedBtns[2].textContent=t('listenFast');
+  }
+  // Update page title
+  document.title=LANG==='de'?'Vamos — Spanisch lernen':'Vamos — Learn Spanish';
+}
+
+function getStorageKey(){return LANG==='en'?'vamos_state_v2_en':'vamos_state_v2'}
+
+// ============================================================
 // WORD DATABASE — 500 most important words for conversation
 // Sorted by CONVERSATION FREQUENCY (most used first within each category)
 // ============================================================
 const WORDS=[
 // -- Saludos y cortesía --
-{de:"Hallo",es:"hola",cat:"saludos",ex:"¡Hola! ¿Qué tal?"},
-{de:"Guten Morgen",es:"buenos días",cat:"saludos",ex:"Buenos días, señor."},
-{de:"Guten Tag",es:"buenas tardes",cat:"saludos",ex:"Buenas tardes a todos."},
-{de:"Gute Nacht",es:"buenas noches",cat:"saludos",ex:"Buenas noches, hasta mañana."},
-{de:"Tschuess",es:"adiós",cat:"saludos",ex:"Adiós, nos vemos."},
-{de:"Bis spaeter",es:"hasta luego",cat:"saludos",ex:"Hasta luego, amigo."},
-{de:"Bitte",es:"por favor",cat:"saludos",ex:"Un café, por favor."},
-{de:"Danke",es:"gracias",cat:"saludos",ex:"Muchas gracias por todo."},
-{de:"Entschuldigung",es:"perdón",cat:"saludos",ex:"Perdón, ¿dónde está el baño?"},
-{de:"Ja",es:"sí",cat:"saludos",ex:"Sí, claro."},
-{de:"Nein",es:"no",cat:"saludos",ex:"No, gracias."},
-{de:"Willkommen",es:"bienvenido",cat:"saludos",ex:"Bienvenido a Barcelona."},
-{de:"Wie geht's?",es:"¿cómo estás?",cat:"saludos",ex:"Hola, ¿cómo estás?"},
-{de:"Gut",es:"bien",cat:"saludos",ex:"Estoy bien, gracias."},
-{de:"Schlecht",es:"mal",cat:"saludos",ex:"Me siento mal."},
-{de:"Bitte (Antwort)",es:"de nada",cat:"saludos",ex:"De nada, fue un placer."},
-{de:"Es tut mir leid",es:"lo siento",cat:"saludos",ex:"Lo siento, llegué tarde."},
+{de:"Hallo",en:"Hello",es:"hola",cat:"saludos",ex:"¡Hola! ¿Qué tal?"},
+{de:"Guten Morgen",en:"Good morning",es:"buenos días",cat:"saludos",ex:"Buenos días, señor."},
+{de:"Guten Tag",en:"Good afternoon",es:"buenas tardes",cat:"saludos",ex:"Buenas tardes a todos."},
+{de:"Gute Nacht",en:"Good night",es:"buenas noches",cat:"saludos",ex:"Buenas noches, hasta mañana."},
+{de:"Tschuess",en:"Bye",es:"adiós",cat:"saludos",ex:"Adiós, nos vemos."},
+{de:"Bis spaeter",en:"See you later",es:"hasta luego",cat:"saludos",ex:"Hasta luego, amigo."},
+{de:"Bitte",en:"Please",es:"por favor",cat:"saludos",ex:"Un café, por favor."},
+{de:"Danke",en:"Thank you",es:"gracias",cat:"saludos",ex:"Muchas gracias por todo."},
+{de:"Entschuldigung",en:"Excuse me",es:"perdón",cat:"saludos",ex:"Perdón, ¿dónde está el baño?"},
+{de:"Ja",en:"Yes",es:"sí",cat:"saludos",ex:"Sí, claro."},
+{de:"Nein",en:"No",es:"no",cat:"saludos",ex:"No, gracias."},
+{de:"Willkommen",en:"Welcome",es:"bienvenido",cat:"saludos",ex:"Bienvenido a Barcelona."},
+{de:"Wie geht's?",en:"How are you?",es:"¿cómo estás?",cat:"saludos",ex:"Hola, ¿cómo estás?"},
+{de:"Gut",en:"Good/Well",es:"bien",cat:"saludos",ex:"Estoy bien, gracias."},
+{de:"Schlecht",en:"Bad",es:"mal",cat:"saludos",ex:"Me siento mal."},
+{de:"Bitte (Antwort)",en:"You're welcome",es:"de nada",cat:"saludos",ex:"De nada, fue un placer."},
+{de:"Es tut mir leid",en:"I'm sorry",es:"lo siento",cat:"saludos",ex:"Lo siento, llegué tarde."},
 // -- Pronomen --
-{de:"ich",es:"yo",cat:"pronombres",ex:"Yo soy de Alemania."},
-{de:"du",es:"tú",cat:"pronombres",ex:"Tú eres mi amigo."},
-{de:"er",es:"él",cat:"pronombres",ex:"Él vive en Madrid."},
-{de:"sie (Singular)",es:"ella",cat:"pronombres",ex:"Ella trabaja aquí."},
-{de:"wir",es:"nosotros",cat:"pronombres",ex:"Nosotros vamos a la playa."},
-{de:"ihr",es:"vosotros",cat:"pronombres",ex:"Vosotros sois geniales."},
-{de:"sie (Plural)",es:"ellos",cat:"pronombres",ex:"Ellos llegan mañana."},
-{de:"Sie (formal)",es:"usted",cat:"pronombres",ex:"¿Usted habla inglés?"},
-{de:"mein",es:"mi",cat:"pronombres",ex:"Mi casa es tu casa."},
-{de:"dein",es:"tu",cat:"pronombres",ex:"¿Dónde está tu coche?"},
-{de:"sein/ihr",es:"su",cat:"pronombres",ex:"Su libro está aquí."},
-{de:"unser",es:"nuestro",cat:"pronombres",ex:"Nuestro equipo ganó."},
-{de:"dieser",es:"este",cat:"pronombres",ex:"Este libro es interesante."},
-{de:"jener",es:"ese",cat:"pronombres",ex:"Ese chico es mi hermano."},
-{de:"etwas",es:"algo",cat:"pronombres",ex:"¿Quieres algo?"},
-{de:"nichts",es:"nada",cat:"pronombres",ex:"No tengo nada."},
-{de:"alles",es:"todo",cat:"pronombres",ex:"Todo está bien."},
-{de:"jemand",es:"alguien",cat:"pronombres",ex:"¿Hay alguien aquí?"},
-{de:"niemand",es:"nadie",cat:"pronombres",ex:"No hay nadie."},
+{de:"ich",en:"I",es:"yo",cat:"pronombres",ex:"Yo soy de Alemania."},
+{de:"du",en:"you",es:"tú",cat:"pronombres",ex:"Tú eres mi amigo."},
+{de:"er",en:"he",es:"él",cat:"pronombres",ex:"Él vive en Madrid."},
+{de:"sie (Singular)",en:"she",es:"ella",cat:"pronombres",ex:"Ella trabaja aquí."},
+{de:"wir",en:"we",es:"nosotros",cat:"pronombres",ex:"Nosotros vamos a la playa."},
+{de:"ihr",en:"you (plural)",es:"vosotros",cat:"pronombres",ex:"Vosotros sois geniales."},
+{de:"sie (Plural)",en:"they",es:"ellos",cat:"pronombres",ex:"Ellos llegan mañana."},
+{de:"Sie (formal)",en:"you (formal)",es:"usted",cat:"pronombres",ex:"¿Usted habla inglés?"},
+{de:"mein",en:"my",es:"mi",cat:"pronombres",ex:"Mi casa es tu casa."},
+{de:"dein",en:"your",es:"tu",cat:"pronombres",ex:"¿Dónde está tu coche?"},
+{de:"sein/ihr",en:"his/her",es:"su",cat:"pronombres",ex:"Su libro está aquí."},
+{de:"unser",en:"our",es:"nuestro",cat:"pronombres",ex:"Nuestro equipo ganó."},
+{de:"dieser",en:"this",es:"este",cat:"pronombres",ex:"Este libro es interesante."},
+{de:"jener",en:"that",es:"ese",cat:"pronombres",ex:"Ese chico es mi hermano."},
+{de:"etwas",en:"something",es:"algo",cat:"pronombres",ex:"¿Quieres algo?"},
+{de:"nichts",en:"nothing",es:"nada",cat:"pronombres",ex:"No tengo nada."},
+{de:"alles",en:"everything",es:"todo",cat:"pronombres",ex:"Todo está bien."},
+{de:"jemand",en:"someone",es:"alguien",cat:"pronombres",ex:"¿Hay alguien aquí?"},
+{de:"niemand",en:"nobody",es:"nadie",cat:"pronombres",ex:"No hay nadie."},
 // -- Verben --
-{de:"sein",es:"ser",cat:"verbos",ex:"Soy estudiante."},
-{de:"sein (Zustand)",es:"estar",cat:"verbos",ex:"Estoy cansado."},
-{de:"haben",es:"tener",cat:"verbos",ex:"Tengo dos hermanos."},
-{de:"machen/tun",es:"hacer",cat:"verbos",ex:"¿Qué haces?"},
-{de:"gehen",es:"ir",cat:"verbos",ex:"Voy al supermercado."},
-{de:"kommen",es:"venir",cat:"verbos",ex:"Vengo de Alemania."},
-{de:"koennen",es:"poder",cat:"verbos",ex:"¿Puedo ayudarte?"},
-{de:"wollen",es:"querer",cat:"verbos",ex:"Quiero un café."},
-{de:"muessen",es:"tener que",cat:"verbos",ex:"Tengo que irme."},
-{de:"sollen",es:"deber",cat:"verbos",ex:"Debo estudiar más."},
-{de:"wissen",es:"saber",cat:"verbos",ex:"No sé la respuesta."},
-{de:"kennen",es:"conocer",cat:"verbos",ex:"Conozco Barcelona."},
-{de:"sprechen",es:"hablar",cat:"verbos",ex:"Hablo un poco de español."},
-{de:"sagen",es:"decir",cat:"verbos",ex:"¿Qué dices?"},
-{de:"essen",es:"comer",cat:"verbos",ex:"Vamos a comer."},
-{de:"trinken",es:"beber",cat:"verbos",ex:"¿Quieres beber algo?"},
-{de:"sehen",es:"ver",cat:"verbos",ex:"Puedo ver el mar."},
-{de:"hoeren",es:"oír",cat:"verbos",ex:"No oigo nada."},
-{de:"lesen",es:"leer",cat:"verbos",ex:"Me gusta leer libros."},
-{de:"schreiben",es:"escribir",cat:"verbos",ex:"Escribo un email."},
-{de:"denken",es:"pensar",cat:"verbos",ex:"Pienso que sí."},
-{de:"glauben",es:"creer",cat:"verbos",ex:"Creo que tienes razón."},
-{de:"geben",es:"dar",cat:"verbos",ex:"Dame el libro."},
-{de:"nehmen",es:"tomar",cat:"verbos",ex:"Tomo el autobús."},
-{de:"arbeiten",es:"trabajar",cat:"verbos",ex:"Trabajo en marketing."},
-{de:"leben",es:"vivir",cat:"verbos",ex:"Vivo en Barcelona."},
-{de:"kaufen",es:"comprar",cat:"verbos",ex:"Quiero comprar esto."},
-{de:"bezahlen",es:"pagar",cat:"verbos",ex:"¿Dónde puedo pagar?"},
-{de:"spielen",es:"jugar",cat:"verbos",ex:"Los niños juegan en el parque."},
-{de:"lernen",es:"aprender",cat:"verbos",ex:"Aprendo español."},
-{de:"studieren",es:"estudiar",cat:"verbos",ex:"Estudio en la universidad."},
-{de:"verstehen",es:"entender",cat:"verbos",ex:"No entiendo."},
-{de:"lieben",es:"amar",cat:"verbos",ex:"Te amo."},
-{de:"moegen",es:"gustar",cat:"verbos",ex:"Me gusta la paella."},
-{de:"brauchen",es:"necesitar",cat:"verbos",ex:"Necesito ayuda."},
-{de:"finden",es:"encontrar",cat:"verbos",ex:"No encuentro mis llaves."},
-{de:"suchen",es:"buscar",cat:"verbos",ex:"Busco un restaurante."},
-{de:"warten",es:"esperar",cat:"verbos",ex:"Espera un momento."},
-{de:"helfen",es:"ayudar",cat:"verbos",ex:"¿Puedes ayudarme?"},
-{de:"anfangen",es:"empezar",cat:"verbos",ex:"Empezamos a las nueve."},
-{de:"beenden",es:"terminar",cat:"verbos",ex:"He terminado el trabajo."},
-{de:"oeffnen",es:"abrir",cat:"verbos",ex:"Abre la puerta."},
-{de:"schliessen",es:"cerrar",cat:"verbos",ex:"Cierra la ventana."},
-{de:"bringen",es:"traer",cat:"verbos",ex:"Trae la cuenta, por favor."},
-{de:"tragen",es:"llevar",cat:"verbos",ex:"Llevo una camiseta roja."},
-{de:"laufen",es:"correr",cat:"verbos",ex:"Corro todos los días."},
-{de:"schlafen",es:"dormir",cat:"verbos",ex:"Duermo ocho horas."},
-{de:"aufstehen",es:"levantarse",cat:"verbos",ex:"Me levanto a las siete."},
-{de:"sich setzen",es:"sentarse",cat:"verbos",ex:"Siéntate aquí."},
-{de:"anrufen",es:"llamar",cat:"verbos",ex:"Te llamo mañana."},
-{de:"zuhoeren",es:"escuchar",cat:"verbos",ex:"Escucha esta canción."},
-{de:"antworten",es:"responder",cat:"verbos",ex:"Responde mi mensaje."},
-{de:"fragen",es:"preguntar",cat:"verbos",ex:"Puedo preguntar algo."},
-{de:"versuchen",es:"intentar",cat:"verbos",ex:"Intento hablar español."},
-{de:"sich erinnern",es:"recordar",cat:"verbos",ex:"No recuerdo su nombre."},
-{de:"vergessen",es:"olvidar",cat:"verbos",ex:"Olvidé mi contraseña."},
-{de:"benutzen",es:"usar",cat:"verbos",ex:"Uso el teléfono."},
-{de:"schauen",es:"mirar",cat:"verbos",ex:"Mira esto."},
-{de:"fahren",es:"conducir",cat:"verbos",ex:"Conduzco al trabajo."},
-{de:"reisen",es:"viajar",cat:"verbos",ex:"Me encanta viajar."},
-{de:"ankommen",es:"llegar",cat:"verbos",ex:"Llegamos a las cinco."},
-{de:"verlassen",es:"salir",cat:"verbos",ex:"Salgo de casa a las ocho."},
-{de:"zurueckkehren",es:"volver",cat:"verbos",ex:"Vuelvo a las diez."},
-{de:"bleiben",es:"quedarse",cat:"verbos",ex:"Me quedo en casa."},
-{de:"kochen",es:"cocinar",cat:"verbos",ex:"Cocino la cena."},
-{de:"putzen",es:"limpiar",cat:"verbos",ex:"Limpio la casa."},
-{de:"waschen",es:"lavar",cat:"verbos",ex:"Lavo la ropa."},
-{de:"singen",es:"cantar",cat:"verbos",ex:"Canta muy bien."},
-{de:"tanzen",es:"bailar",cat:"verbos",ex:"¿Quieres bailar?"},
-{de:"schwimmen",es:"nadar",cat:"verbos",ex:"Nado en el mar."},
-{de:"sich freuen",es:"alegrarse",cat:"verbos",ex:"Me alegro de verte."},
-{de:"sich aendern",es:"cambiar",cat:"verbos",ex:"Todo cambia."},
-{de:"funktionieren",es:"funcionar",cat:"verbos",ex:"No funciona el wifi."},
-{de:"passieren",es:"pasar",cat:"verbos",ex:"¿Qué pasó?"},
-{de:"zeigen",es:"mostrar",cat:"verbos",ex:"Muéstrame el camino."},
-{de:"erklaeren",es:"explicar",cat:"verbos",ex:"¿Puedes explicarme?"},
-{de:"bitten",es:"pedir",cat:"verbos",ex:"Pido la cuenta."},
-{de:"erzaehlen",es:"contar",cat:"verbos",ex:"Cuéntame tu historia."},
-{de:"legen/stellen",es:"poner",cat:"verbos",ex:"Pon el libro en la mesa."},
-{de:"folgen",es:"seguir",cat:"verbos",ex:"Sigue recto."},
-{de:"beginnen",es:"comenzar",cat:"verbos",ex:"Comienza la clase."},
-{de:"teilen",es:"compartir",cat:"verbos",ex:"Comparto mi comida."},
-{de:"sich sorgen",es:"preocuparse",cat:"verbos",ex:"No te preocupes."},
+{de:"sein",en:"to be (identity)",es:"ser",cat:"verbos",ex:"Soy estudiante."},
+{de:"sein (Zustand)",en:"to be (state)",es:"estar",cat:"verbos",ex:"Estoy cansado."},
+{de:"haben",en:"to have",es:"tener",cat:"verbos",ex:"Tengo dos hermanos."},
+{de:"machen/tun",en:"to do/make",es:"hacer",cat:"verbos",ex:"¿Qué haces?"},
+{de:"gehen",en:"to go",es:"ir",cat:"verbos",ex:"Voy al supermercado."},
+{de:"kommen",en:"to come",es:"venir",cat:"verbos",ex:"Vengo de Alemania."},
+{de:"koennen",en:"to be able to",es:"poder",cat:"verbos",ex:"¿Puedo ayudarte?"},
+{de:"wollen",en:"to want",es:"querer",cat:"verbos",ex:"Quiero un café."},
+{de:"muessen",en:"to have to",es:"tener que",cat:"verbos",ex:"Tengo que irme."},
+{de:"sollen",en:"should",es:"deber",cat:"verbos",ex:"Debo estudiar más."},
+{de:"wissen",en:"to know (facts)",es:"saber",cat:"verbos",ex:"No sé la respuesta."},
+{de:"kennen",en:"to know (people/places)",es:"conocer",cat:"verbos",ex:"Conozco Barcelona."},
+{de:"sprechen",en:"to speak",es:"hablar",cat:"verbos",ex:"Hablo un poco de español."},
+{de:"sagen",en:"to say",es:"decir",cat:"verbos",ex:"¿Qué dices?"},
+{de:"essen",en:"to eat",es:"comer",cat:"verbos",ex:"Vamos a comer."},
+{de:"trinken",en:"to drink",es:"beber",cat:"verbos",ex:"¿Quieres beber algo?"},
+{de:"sehen",en:"to see",es:"ver",cat:"verbos",ex:"Puedo ver el mar."},
+{de:"hoeren",en:"to hear",es:"oír",cat:"verbos",ex:"No oigo nada."},
+{de:"lesen",en:"to read",es:"leer",cat:"verbos",ex:"Me gusta leer libros."},
+{de:"schreiben",en:"to write",es:"escribir",cat:"verbos",ex:"Escribo un email."},
+{de:"denken",en:"to think",es:"pensar",cat:"verbos",ex:"Pienso que sí."},
+{de:"glauben",en:"to believe",es:"creer",cat:"verbos",ex:"Creo que tienes razón."},
+{de:"geben",en:"to give",es:"dar",cat:"verbos",ex:"Dame el libro."},
+{de:"nehmen",en:"to take",es:"tomar",cat:"verbos",ex:"Tomo el autobús."},
+{de:"arbeiten",en:"to work",es:"trabajar",cat:"verbos",ex:"Trabajo en marketing."},
+{de:"leben",en:"to live",es:"vivir",cat:"verbos",ex:"Vivo en Barcelona."},
+{de:"kaufen",en:"to buy",es:"comprar",cat:"verbos",ex:"Quiero comprar esto."},
+{de:"bezahlen",en:"to pay",es:"pagar",cat:"verbos",ex:"¿Dónde puedo pagar?"},
+{de:"spielen",en:"to play",es:"jugar",cat:"verbos",ex:"Los niños juegan en el parque."},
+{de:"lernen",en:"to learn",es:"aprender",cat:"verbos",ex:"Aprendo español."},
+{de:"studieren",en:"to study",es:"estudiar",cat:"verbos",ex:"Estudio en la universidad."},
+{de:"verstehen",en:"to understand",es:"entender",cat:"verbos",ex:"No entiendo."},
+{de:"lieben",en:"to love",es:"amar",cat:"verbos",ex:"Te amo."},
+{de:"moegen",en:"to like",es:"gustar",cat:"verbos",ex:"Me gusta la paella."},
+{de:"brauchen",en:"to need",es:"necesitar",cat:"verbos",ex:"Necesito ayuda."},
+{de:"finden",en:"to find",es:"encontrar",cat:"verbos",ex:"No encuentro mis llaves."},
+{de:"suchen",en:"to search",es:"buscar",cat:"verbos",ex:"Busco un restaurante."},
+{de:"warten",en:"to wait",es:"esperar",cat:"verbos",ex:"Espera un momento."},
+{de:"helfen",en:"to help",es:"ayudar",cat:"verbos",ex:"¿Puedes ayudarme?"},
+{de:"anfangen",en:"to start",es:"empezar",cat:"verbos",ex:"Empezamos a las nueve."},
+{de:"beenden",en:"to finish",es:"terminar",cat:"verbos",ex:"He terminado el trabajo."},
+{de:"oeffnen",en:"to open",es:"abrir",cat:"verbos",ex:"Abre la puerta."},
+{de:"schliessen",en:"to close",es:"cerrar",cat:"verbos",ex:"Cierra la ventana."},
+{de:"bringen",en:"to bring",es:"traer",cat:"verbos",ex:"Trae la cuenta, por favor."},
+{de:"tragen",en:"to carry/wear",es:"llevar",cat:"verbos",ex:"Llevo una camiseta roja."},
+{de:"laufen",en:"to run",es:"correr",cat:"verbos",ex:"Corro todos los días."},
+{de:"schlafen",en:"to sleep",es:"dormir",cat:"verbos",ex:"Duermo ocho horas."},
+{de:"aufstehen",en:"to get up",es:"levantarse",cat:"verbos",ex:"Me levanto a las siete."},
+{de:"sich setzen",en:"to sit down",es:"sentarse",cat:"verbos",ex:"Siéntate aquí."},
+{de:"anrufen",en:"to call",es:"llamar",cat:"verbos",ex:"Te llamo mañana."},
+{de:"zuhoeren",en:"to listen",es:"escuchar",cat:"verbos",ex:"Escucha esta canción."},
+{de:"antworten",en:"to answer",es:"responder",cat:"verbos",ex:"Responde mi mensaje."},
+{de:"fragen",en:"to ask",es:"preguntar",cat:"verbos",ex:"Puedo preguntar algo."},
+{de:"versuchen",en:"to try",es:"intentar",cat:"verbos",ex:"Intento hablar español."},
+{de:"sich erinnern",en:"to remember",es:"recordar",cat:"verbos",ex:"No recuerdo su nombre."},
+{de:"vergessen",en:"to forget",es:"olvidar",cat:"verbos",ex:"Olvidé mi contraseña."},
+{de:"benutzen",en:"to use",es:"usar",cat:"verbos",ex:"Uso el teléfono."},
+{de:"schauen",en:"to look",es:"mirar",cat:"verbos",ex:"Mira esto."},
+{de:"fahren",en:"to drive",es:"conducir",cat:"verbos",ex:"Conduzco al trabajo."},
+{de:"reisen",en:"to travel",es:"viajar",cat:"verbos",ex:"Me encanta viajar."},
+{de:"ankommen",en:"to arrive",es:"llegar",cat:"verbos",ex:"Llegamos a las cinco."},
+{de:"verlassen",en:"to leave",es:"salir",cat:"verbos",ex:"Salgo de casa a las ocho."},
+{de:"zurueckkehren",en:"to return",es:"volver",cat:"verbos",ex:"Vuelvo a las diez."},
+{de:"bleiben",en:"to stay",es:"quedarse",cat:"verbos",ex:"Me quedo en casa."},
+{de:"kochen",en:"to cook",es:"cocinar",cat:"verbos",ex:"Cocino la cena."},
+{de:"putzen",en:"to clean",es:"limpiar",cat:"verbos",ex:"Limpio la casa."},
+{de:"waschen",en:"to wash",es:"lavar",cat:"verbos",ex:"Lavo la ropa."},
+{de:"singen",en:"to sing",es:"cantar",cat:"verbos",ex:"Canta muy bien."},
+{de:"tanzen",en:"to dance",es:"bailar",cat:"verbos",ex:"¿Quieres bailar?"},
+{de:"schwimmen",en:"to swim",es:"nadar",cat:"verbos",ex:"Nado en el mar."},
+{de:"sich freuen",en:"to be happy",es:"alegrarse",cat:"verbos",ex:"Me alegro de verte."},
+{de:"sich aendern",en:"to change",es:"cambiar",cat:"verbos",ex:"Todo cambia."},
+{de:"funktionieren",en:"to work/function",es:"funcionar",cat:"verbos",ex:"No funciona el wifi."},
+{de:"passieren",en:"to happen",es:"pasar",cat:"verbos",ex:"¿Qué pasó?"},
+{de:"zeigen",en:"to show",es:"mostrar",cat:"verbos",ex:"Muéstrame el camino."},
+{de:"erklaeren",en:"to explain",es:"explicar",cat:"verbos",ex:"¿Puedes explicarme?"},
+{de:"bitten",en:"to ask for/order",es:"pedir",cat:"verbos",ex:"Pido la cuenta."},
+{de:"erzaehlen",en:"to tell",es:"contar",cat:"verbos",ex:"Cuéntame tu historia."},
+{de:"legen/stellen",en:"to put/place",es:"poner",cat:"verbos",ex:"Pon el libro en la mesa."},
+{de:"folgen",en:"to follow",es:"seguir",cat:"verbos",ex:"Sigue recto."},
+{de:"beginnen",en:"to begin",es:"comenzar",cat:"verbos",ex:"Comienza la clase."},
+{de:"teilen",en:"to share",es:"compartir",cat:"verbos",ex:"Comparto mi comida."},
+{de:"sich sorgen",en:"to worry",es:"preocuparse",cat:"verbos",ex:"No te preocupes."},
 // -- Zahlen & Zeit --
-{de:"eins",es:"uno",cat:"numeros",ex:"Uno, dos, tres."},
-{de:"zwei",es:"dos",cat:"numeros",ex:"Dos cervezas, por favor."},
-{de:"drei",es:"tres",cat:"numeros",ex:"Tengo tres hijos."},
-{de:"vier",es:"cuatro",cat:"numeros",ex:"Son las cuatro."},
-{de:"fuenf",es:"cinco",cat:"numeros",ex:"Cinco minutos más."},
-{de:"sechs",es:"seis",cat:"numeros",ex:"Trabajo seis días."},
-{de:"sieben",es:"siete",cat:"numeros",ex:"A las siete de la mañana."},
-{de:"acht",es:"ocho",cat:"numeros",ex:"Ocho euros."},
-{de:"neun",es:"nueve",cat:"numeros",ex:"Nueve personas."},
-{de:"zehn",es:"diez",cat:"numeros",ex:"Diez kilómetros."},
-{de:"zwanzig",es:"veinte",cat:"numeros",ex:"Veinte años."},
-{de:"dreissig",es:"treinta",cat:"numeros",ex:"Treinta grados."},
-{de:"vierzig",es:"cuarenta",cat:"numeros",ex:"Cuarenta euros."},
-{de:"fuenfzig",es:"cincuenta",cat:"numeros",ex:"Cincuenta por ciento."},
-{de:"hundert",es:"cien",cat:"numeros",ex:"Cien metros."},
-{de:"tausend",es:"mil",cat:"numeros",ex:"Mil gracias."},
-{de:"die Zeit",es:"el tiempo",cat:"numeros",ex:"No tengo tiempo."},
-{de:"die Stunde",es:"la hora",cat:"numeros",ex:"¿Qué hora es?"},
-{de:"die Minute",es:"el minuto",cat:"numeros",ex:"Espera un minuto."},
-{de:"der Tag",es:"el día",cat:"numeros",ex:"Un buen día."},
-{de:"die Woche",es:"la semana",cat:"numeros",ex:"La próxima semana."},
-{de:"der Monat",es:"el mes",cat:"numeros",ex:"El mes pasado."},
-{de:"das Jahr",es:"el año",cat:"numeros",ex:"El año que viene."},
-{de:"heute",es:"hoy",cat:"numeros",ex:"Hoy es lunes."},
-{de:"morgen",es:"mañana",cat:"numeros",ex:"Hasta mañana."},
-{de:"gestern",es:"ayer",cat:"numeros",ex:"Ayer fue un buen día."},
-{de:"jetzt",es:"ahora",cat:"numeros",ex:"Ahora mismo."},
-{de:"spaeter",es:"después",cat:"numeros",ex:"Después vamos al cine."},
-{de:"frueher/vorher",es:"antes",cat:"numeros",ex:"Antes de comer."},
-{de:"immer",es:"siempre",cat:"numeros",ex:"Siempre llega tarde."},
-{de:"nie",es:"nunca",cat:"numeros",ex:"Nunca he estado en México."},
-{de:"manchmal",es:"a veces",cat:"numeros",ex:"A veces como paella."},
-{de:"Montag",es:"lunes",cat:"numeros",ex:"El lunes empiezo."},
-{de:"Dienstag",es:"martes",cat:"numeros",ex:"El martes tengo clase."},
-{de:"Mittwoch",es:"miércoles",cat:"numeros",ex:"Nos vemos el miércoles."},
-{de:"Donnerstag",es:"jueves",cat:"numeros",ex:"El jueves es festivo."},
-{de:"Freitag",es:"viernes",cat:"numeros",ex:"¡Por fin viernes!"},
-{de:"Samstag",es:"sábado",cat:"numeros",ex:"El sábado voy a la playa."},
-{de:"Sonntag",es:"domingo",cat:"numeros",ex:"El domingo descanso."},
+{de:"eins",en:"one",es:"uno",cat:"numeros",ex:"Uno, dos, tres."},
+{de:"zwei",en:"two",es:"dos",cat:"numeros",ex:"Dos cervezas, por favor."},
+{de:"drei",en:"three",es:"tres",cat:"numeros",ex:"Tengo tres hijos."},
+{de:"vier",en:"four",es:"cuatro",cat:"numeros",ex:"Son las cuatro."},
+{de:"fuenf",en:"five",es:"cinco",cat:"numeros",ex:"Cinco minutos más."},
+{de:"sechs",en:"six",es:"seis",cat:"numeros",ex:"Trabajo seis días."},
+{de:"sieben",en:"seven",es:"siete",cat:"numeros",ex:"A las siete de la mañana."},
+{de:"acht",en:"eight",es:"ocho",cat:"numeros",ex:"Ocho euros."},
+{de:"neun",en:"nine",es:"nueve",cat:"numeros",ex:"Nueve personas."},
+{de:"zehn",en:"ten",es:"diez",cat:"numeros",ex:"Diez kilómetros."},
+{de:"zwanzig",en:"twenty",es:"veinte",cat:"numeros",ex:"Veinte años."},
+{de:"dreissig",en:"thirty",es:"treinta",cat:"numeros",ex:"Treinta grados."},
+{de:"vierzig",en:"forty",es:"cuarenta",cat:"numeros",ex:"Cuarenta euros."},
+{de:"fuenfzig",en:"fifty",es:"cincuenta",cat:"numeros",ex:"Cincuenta por ciento."},
+{de:"hundert",en:"hundred",es:"cien",cat:"numeros",ex:"Cien metros."},
+{de:"tausend",en:"thousand",es:"mil",cat:"numeros",ex:"Mil gracias."},
+{de:"die Zeit",en:"the time",es:"el tiempo",cat:"numeros",ex:"No tengo tiempo."},
+{de:"die Stunde",en:"the hour",es:"la hora",cat:"numeros",ex:"¿Qué hora es?"},
+{de:"die Minute",en:"the minute",es:"el minuto",cat:"numeros",ex:"Espera un minuto."},
+{de:"der Tag",en:"the day",es:"el día",cat:"numeros",ex:"Un buen día."},
+{de:"die Woche",en:"the week",es:"la semana",cat:"numeros",ex:"La próxima semana."},
+{de:"der Monat",en:"the month",es:"el mes",cat:"numeros",ex:"El mes pasado."},
+{de:"das Jahr",en:"the year",es:"el año",cat:"numeros",ex:"El año que viene."},
+{de:"heute",en:"today",es:"hoy",cat:"numeros",ex:"Hoy es lunes."},
+{de:"morgen",en:"tomorrow",es:"mañana",cat:"numeros",ex:"Hasta mañana."},
+{de:"gestern",en:"yesterday",es:"ayer",cat:"numeros",ex:"Ayer fue un buen día."},
+{de:"jetzt",en:"now",es:"ahora",cat:"numeros",ex:"Ahora mismo."},
+{de:"spaeter",en:"later",es:"después",cat:"numeros",ex:"Después vamos al cine."},
+{de:"frueher/vorher",en:"before",es:"antes",cat:"numeros",ex:"Antes de comer."},
+{de:"immer",en:"always",es:"siempre",cat:"numeros",ex:"Siempre llega tarde."},
+{de:"nie",en:"never",es:"nunca",cat:"numeros",ex:"Nunca he estado en México."},
+{de:"manchmal",en:"sometimes",es:"a veces",cat:"numeros",ex:"A veces como paella."},
+{de:"Montag",en:"Monday",es:"lunes",cat:"numeros",ex:"El lunes empiezo."},
+{de:"Dienstag",en:"Tuesday",es:"martes",cat:"numeros",ex:"El martes tengo clase."},
+{de:"Mittwoch",en:"Wednesday",es:"miércoles",cat:"numeros",ex:"Nos vemos el miércoles."},
+{de:"Donnerstag",en:"Thursday",es:"jueves",cat:"numeros",ex:"El jueves es festivo."},
+{de:"Freitag",en:"Friday",es:"viernes",cat:"numeros",ex:"¡Por fin viernes!"},
+{de:"Samstag",en:"Saturday",es:"sábado",cat:"numeros",ex:"El sábado voy a la playa."},
+{de:"Sonntag",en:"Sunday",es:"domingo",cat:"numeros",ex:"El domingo descanso."},
 // -- Familie & Leute --
-{de:"die Familie",es:"la familia",cat:"familia",ex:"Mi familia vive en Alemania."},
-{de:"die Mutter",es:"la madre",cat:"familia",ex:"Mi madre cocina muy bien."},
-{de:"der Vater",es:"el padre",cat:"familia",ex:"Mi padre trabaja mucho."},
-{de:"der Bruder",es:"el hermano",cat:"familia",ex:"Tengo un hermano mayor."},
-{de:"die Schwester",es:"la hermana",cat:"familia",ex:"Mi hermana vive en Madrid."},
-{de:"der Sohn",es:"el hijo",cat:"familia",ex:"Su hijo tiene cinco años."},
-{de:"die Tochter",es:"la hija",cat:"familia",ex:"Su hija estudia medicina."},
-{de:"die Eltern",es:"los padres",cat:"familia",ex:"Mis padres vienen de visita."},
-{de:"die Kinder",es:"los niños",cat:"familia",ex:"Los niños juegan fuera."},
-{de:"der Freund",es:"el amigo",cat:"familia",ex:"Es mi mejor amigo."},
-{de:"die Freundin",es:"la amiga",cat:"familia",ex:"Mi amiga es española."},
-{de:"der Mann",es:"el hombre",cat:"familia",ex:"El hombre alto."},
-{de:"die Frau",es:"la mujer",cat:"familia",ex:"La mujer sonríe."},
-{de:"das Maedchen",es:"la chica",cat:"familia",ex:"La chica es joven."},
-{de:"der Junge",es:"el chico",cat:"familia",ex:"El chico juega fútbol."},
-{de:"der Partner",es:"la pareja",cat:"familia",ex:"Mi pareja es de aquí."},
-{de:"der Nachbar",es:"el vecino",cat:"familia",ex:"Mi vecino es muy amable."},
-{de:"der Chef",es:"el jefe",cat:"familia",ex:"Mi jefe es estricto."},
-{de:"der Kollege",es:"el compañero",cat:"familia",ex:"Mi compañero de trabajo."},
-{de:"die Leute",es:"la gente",cat:"familia",ex:"La gente aquí es simpática."},
+{de:"die Familie",en:"the family",es:"la familia",cat:"familia",ex:"Mi familia vive en Alemania."},
+{de:"die Mutter",en:"the mother",es:"la madre",cat:"familia",ex:"Mi madre cocina muy bien."},
+{de:"der Vater",en:"the father",es:"el padre",cat:"familia",ex:"Mi padre trabaja mucho."},
+{de:"der Bruder",en:"the brother",es:"el hermano",cat:"familia",ex:"Tengo un hermano mayor."},
+{de:"die Schwester",en:"the sister",es:"la hermana",cat:"familia",ex:"Mi hermana vive en Madrid."},
+{de:"der Sohn",en:"the son",es:"el hijo",cat:"familia",ex:"Su hijo tiene cinco años."},
+{de:"die Tochter",en:"the daughter",es:"la hija",cat:"familia",ex:"Su hija estudia medicina."},
+{de:"die Eltern",en:"the parents",es:"los padres",cat:"familia",ex:"Mis padres vienen de visita."},
+{de:"die Kinder",en:"the children",es:"los niños",cat:"familia",ex:"Los niños juegan fuera."},
+{de:"der Freund",en:"the friend (m)",es:"el amigo",cat:"familia",ex:"Es mi mejor amigo."},
+{de:"die Freundin",en:"the friend (f)",es:"la amiga",cat:"familia",ex:"Mi amiga es española."},
+{de:"der Mann",en:"the man",es:"el hombre",cat:"familia",ex:"El hombre alto."},
+{de:"die Frau",en:"the woman",es:"la mujer",cat:"familia",ex:"La mujer sonríe."},
+{de:"das Maedchen",en:"the girl",es:"la chica",cat:"familia",ex:"La chica es joven."},
+{de:"der Junge",en:"the boy",es:"el chico",cat:"familia",ex:"El chico juega fútbol."},
+{de:"der Partner",en:"the partner",es:"la pareja",cat:"familia",ex:"Mi pareja es de aquí."},
+{de:"der Nachbar",en:"the neighbor",es:"el vecino",cat:"familia",ex:"Mi vecino es muy amable."},
+{de:"der Chef",en:"the boss",es:"el jefe",cat:"familia",ex:"Mi jefe es estricto."},
+{de:"der Kollege",en:"the colleague",es:"el compañero",cat:"familia",ex:"Mi compañero de trabajo."},
+{de:"die Leute",en:"the people",es:"la gente",cat:"familia",ex:"La gente aquí es simpática."},
 // -- Essen & Trinken --
-{de:"das Wasser",es:"el agua",cat:"comida",ex:"Un vaso de agua, por favor."},
-{de:"der Kaffee",es:"el café",cat:"comida",ex:"Un café con leche."},
-{de:"das Bier",es:"la cerveza",cat:"comida",ex:"Dos cervezas, por favor."},
-{de:"der Wein",es:"el vino",cat:"comida",ex:"Un vino tinto."},
-{de:"das Brot",es:"el pan",cat:"comida",ex:"Pan con tomate."},
-{de:"das Fleisch",es:"la carne",cat:"comida",ex:"No como carne."},
-{de:"der Fisch",es:"el pescado",cat:"comida",ex:"El pescado está fresco."},
-{de:"das Huhn",es:"el pollo",cat:"comida",ex:"Pollo a la parrilla."},
-{de:"der Reis",es:"el arroz",cat:"comida",ex:"Arroz con pollo."},
-{de:"die Kartoffel",es:"la patata",cat:"comida",ex:"Patatas bravas."},
-{de:"der Salat",es:"la ensalada",cat:"comida",ex:"Una ensalada mixta."},
-{de:"die Frucht",es:"la fruta",cat:"comida",ex:"Me gusta la fruta."},
-{de:"das Gemuese",es:"la verdura",cat:"comida",ex:"Como mucha verdura."},
-{de:"der Kaese",es:"el queso",cat:"comida",ex:"Queso manchego."},
-{de:"das Ei",es:"el huevo",cat:"comida",ex:"Tortilla de huevos."},
-{de:"die Milch",es:"la leche",cat:"comida",ex:"Un vaso de leche."},
-{de:"der Zucker",es:"el azúcar",cat:"comida",ex:"Sin azúcar, por favor."},
-{de:"das Salz",es:"la sal",cat:"comida",ex:"Pásame la sal."},
-{de:"das Fruehstueck",es:"el desayuno",cat:"comida",ex:"¿Qué hay de desayuno?"},
-{de:"das Mittagessen",es:"la comida",cat:"comida",ex:"La comida está lista."},
-{de:"das Abendessen",es:"la cena",cat:"comida",ex:"¿Dónde cenamos?"},
-{de:"das Restaurant",es:"el restaurante",cat:"comida",ex:"Vamos al restaurante."},
-{de:"die Speisekarte",es:"la carta",cat:"comida",ex:"¿Me trae la carta?"},
-{de:"die Rechnung",es:"la cuenta",cat:"comida",ex:"La cuenta, por favor."},
-{de:"das Trinkgeld",es:"la propina",cat:"comida",ex:"Dejé una propina."},
-{de:"der Tisch",es:"la mesa",cat:"comida",ex:"Una mesa para dos."},
-{de:"der Teller",es:"el plato",cat:"comida",ex:"El plato del día."},
-{de:"das Glas",es:"el vaso",cat:"comida",ex:"Un vaso de zumo."},
-{de:"die Gabel",es:"el tenedor",cat:"comida",ex:"Necesito un tenedor."},
-{de:"das Messer",es:"el cuchillo",cat:"comida",ex:"Pásame el cuchillo."},
-{de:"lecker",es:"rico",cat:"comida",ex:"¡Qué rico está!"},
-{de:"der Saft",es:"el zumo",cat:"comida",ex:"Zumo de naranja."},
-{de:"der Tee",es:"el té",cat:"comida",ex:"Un té verde."},
+{de:"das Wasser",en:"the water",es:"el agua",cat:"comida",ex:"Un vaso de agua, por favor."},
+{de:"der Kaffee",en:"the coffee",es:"el café",cat:"comida",ex:"Un café con leche."},
+{de:"das Bier",en:"the beer",es:"la cerveza",cat:"comida",ex:"Dos cervezas, por favor."},
+{de:"der Wein",en:"the wine",es:"el vino",cat:"comida",ex:"Un vino tinto."},
+{de:"das Brot",en:"the bread",es:"el pan",cat:"comida",ex:"Pan con tomate."},
+{de:"das Fleisch",en:"the meat",es:"la carne",cat:"comida",ex:"No como carne."},
+{de:"der Fisch",en:"the fish",es:"el pescado",cat:"comida",ex:"El pescado está fresco."},
+{de:"das Huhn",en:"the chicken",es:"el pollo",cat:"comida",ex:"Pollo a la parrilla."},
+{de:"der Reis",en:"the rice",es:"el arroz",cat:"comida",ex:"Arroz con pollo."},
+{de:"die Kartoffel",en:"the potato",es:"la patata",cat:"comida",ex:"Patatas bravas."},
+{de:"der Salat",en:"the salad",es:"la ensalada",cat:"comida",ex:"Una ensalada mixta."},
+{de:"die Frucht",en:"the fruit",es:"la fruta",cat:"comida",ex:"Me gusta la fruta."},
+{de:"das Gemuese",en:"the vegetables",es:"la verdura",cat:"comida",ex:"Como mucha verdura."},
+{de:"der Kaese",en:"the cheese",es:"el queso",cat:"comida",ex:"Queso manchego."},
+{de:"das Ei",en:"the egg",es:"el huevo",cat:"comida",ex:"Tortilla de huevos."},
+{de:"die Milch",en:"the milk",es:"la leche",cat:"comida",ex:"Un vaso de leche."},
+{de:"der Zucker",en:"the sugar",es:"el azúcar",cat:"comida",ex:"Sin azúcar, por favor."},
+{de:"das Salz",en:"the salt",es:"la sal",cat:"comida",ex:"Pásame la sal."},
+{de:"das Fruehstueck",en:"the breakfast",es:"el desayuno",cat:"comida",ex:"¿Qué hay de desayuno?"},
+{de:"das Mittagessen",en:"the lunch",es:"la comida",cat:"comida",ex:"La comida está lista."},
+{de:"das Abendessen",en:"the dinner",es:"la cena",cat:"comida",ex:"¿Dónde cenamos?"},
+{de:"das Restaurant",en:"the restaurant",es:"el restaurante",cat:"comida",ex:"Vamos al restaurante."},
+{de:"die Speisekarte",en:"the menu",es:"la carta",cat:"comida",ex:"¿Me trae la carta?"},
+{de:"die Rechnung",en:"the bill",es:"la cuenta",cat:"comida",ex:"La cuenta, por favor."},
+{de:"das Trinkgeld",en:"the tip",es:"la propina",cat:"comida",ex:"Dejé una propina."},
+{de:"der Tisch",en:"the table",es:"la mesa",cat:"comida",ex:"Una mesa para dos."},
+{de:"der Teller",en:"the plate",es:"el plato",cat:"comida",ex:"El plato del día."},
+{de:"das Glas",en:"the glass",es:"el vaso",cat:"comida",ex:"Un vaso de zumo."},
+{de:"die Gabel",en:"the fork",es:"el tenedor",cat:"comida",ex:"Necesito un tenedor."},
+{de:"das Messer",en:"the knife",es:"el cuchillo",cat:"comida",ex:"Pásame el cuchillo."},
+{de:"lecker",en:"tasty",es:"rico",cat:"comida",ex:"¡Qué rico está!"},
+{de:"der Saft",en:"the juice",es:"el zumo",cat:"comida",ex:"Zumo de naranja."},
+{de:"der Tee",en:"the tea",es:"el té",cat:"comida",ex:"Un té verde."},
 // -- Haus & Objekte --
-{de:"das Haus",es:"la casa",cat:"casa",ex:"Mi casa es pequeña."},
-{de:"die Wohnung",es:"el piso",cat:"casa",ex:"Vivo en un piso."},
-{de:"das Zimmer",es:"la habitación",cat:"casa",ex:"La habitación es grande."},
-{de:"die Kueche",es:"la cocina",cat:"casa",ex:"Cocino en la cocina."},
-{de:"das Bad",es:"el baño",cat:"casa",ex:"¿Dónde está el baño?"},
-{de:"das Schlafzimmer",es:"el dormitorio",cat:"casa",ex:"El dormitorio es tranquilo."},
-{de:"die Tuer",es:"la puerta",cat:"casa",ex:"Cierra la puerta."},
-{de:"das Fenster",es:"la ventana",cat:"casa",ex:"Abre la ventana."},
-{de:"der Stuhl",es:"la silla",cat:"casa",ex:"Siéntate en la silla."},
-{de:"das Bett",es:"la cama",cat:"casa",ex:"La cama es cómoda."},
-{de:"das Telefon",es:"el teléfono",cat:"casa",ex:"¿Dónde está mi teléfono?"},
-{de:"der Computer",es:"el ordenador",cat:"casa",ex:"Trabajo con el ordenador."},
-{de:"der Schluessel",es:"la llave",cat:"casa",ex:"No encuentro las llaves."},
-{de:"das Geld",es:"el dinero",cat:"casa",ex:"No tengo dinero."},
-{de:"die Tasche",es:"el bolso",cat:"casa",ex:"Mi bolso está aquí."},
-{de:"das Buch",es:"el libro",cat:"casa",ex:"Leo un libro."},
-{de:"die Kleidung",es:"la ropa",cat:"casa",ex:"Necesito ropa nueva."},
-{de:"die Schuhe",es:"los zapatos",cat:"casa",ex:"Estos zapatos son nuevos."},
-{de:"die Brille",es:"las gafas",cat:"casa",ex:"¿Has visto mis gafas?"},
-{de:"die Uhr",es:"el reloj",cat:"casa",ex:"Mi reloj se ha parado."},
-{de:"die Zeitung",es:"el periódico",cat:"casa",ex:"Leo el periódico."},
-{de:"das Licht",es:"la luz",cat:"casa",ex:"Enciende la luz."},
-{de:"der Fernseher",es:"la televisión",cat:"casa",ex:"No veo mucho la televisión."},
+{de:"das Haus",en:"the house",es:"la casa",cat:"casa",ex:"Mi casa es pequeña."},
+{de:"die Wohnung",en:"the apartment",es:"el piso",cat:"casa",ex:"Vivo en un piso."},
+{de:"das Zimmer",en:"the room",es:"la habitación",cat:"casa",ex:"La habitación es grande."},
+{de:"die Kueche",en:"the kitchen",es:"la cocina",cat:"casa",ex:"Cocino en la cocina."},
+{de:"das Bad",en:"the bathroom",es:"el baño",cat:"casa",ex:"¿Dónde está el baño?"},
+{de:"das Schlafzimmer",en:"the bedroom",es:"el dormitorio",cat:"casa",ex:"El dormitorio es tranquilo."},
+{de:"die Tuer",en:"the door",es:"la puerta",cat:"casa",ex:"Cierra la puerta."},
+{de:"das Fenster",en:"the window",es:"la ventana",cat:"casa",ex:"Abre la ventana."},
+{de:"der Stuhl",en:"the chair",es:"la silla",cat:"casa",ex:"Siéntate en la silla."},
+{de:"das Bett",en:"the bed",es:"la cama",cat:"casa",ex:"La cama es cómoda."},
+{de:"das Telefon",en:"the phone",es:"el teléfono",cat:"casa",ex:"¿Dónde está mi teléfono?"},
+{de:"der Computer",en:"the computer",es:"el ordenador",cat:"casa",ex:"Trabajo con el ordenador."},
+{de:"der Schluessel",en:"the key",es:"la llave",cat:"casa",ex:"No encuentro las llaves."},
+{de:"das Geld",en:"the money",es:"el dinero",cat:"casa",ex:"No tengo dinero."},
+{de:"die Tasche",en:"the bag",es:"el bolso",cat:"casa",ex:"Mi bolso está aquí."},
+{de:"das Buch",en:"the book",es:"el libro",cat:"casa",ex:"Leo un libro."},
+{de:"die Kleidung",en:"the clothing",es:"la ropa",cat:"casa",ex:"Necesito ropa nueva."},
+{de:"die Schuhe",en:"the shoes",es:"los zapatos",cat:"casa",ex:"Estos zapatos son nuevos."},
+{de:"die Brille",en:"the glasses",es:"las gafas",cat:"casa",ex:"¿Has visto mis gafas?"},
+{de:"die Uhr",en:"the watch/clock",es:"el reloj",cat:"casa",ex:"Mi reloj se ha parado."},
+{de:"die Zeitung",en:"the newspaper",es:"el periódico",cat:"casa",ex:"Leo el periódico."},
+{de:"das Licht",en:"the light",es:"la luz",cat:"casa",ex:"Enciende la luz."},
+{de:"der Fernseher",en:"the television",es:"la televisión",cat:"casa",ex:"No veo mucho la televisión."},
 // -- Stadt & Transport --
-{de:"die Stadt",es:"la ciudad",cat:"ciudad",ex:"Barcelona es una ciudad bonita."},
-{de:"die Strasse",es:"la calle",cat:"ciudad",ex:"Vivo en esta calle."},
-{de:"der Platz",es:"la plaza",cat:"ciudad",ex:"Nos vemos en la plaza."},
-{de:"das Geschaeft",es:"la tienda",cat:"ciudad",ex:"La tienda cierra a las nueve."},
-{de:"der Markt",es:"el mercado",cat:"ciudad",ex:"Voy al mercado."},
-{de:"die Bank",es:"el banco",cat:"ciudad",ex:"Necesito ir al banco."},
-{de:"die Apotheke",es:"la farmacia",cat:"ciudad",ex:"¿Hay una farmacia cerca?"},
-{de:"das Krankenhaus",es:"el hospital",cat:"ciudad",ex:"El hospital está lejos."},
-{de:"die Kirche",es:"la iglesia",cat:"ciudad",ex:"La iglesia es antigua."},
-{de:"der Park",es:"el parque",cat:"ciudad",ex:"Paseo por el parque."},
-{de:"der Strand",es:"la playa",cat:"ciudad",ex:"Vamos a la playa."},
-{de:"das Auto",es:"el coche",cat:"ciudad",ex:"Voy en coche."},
-{de:"der Bus",es:"el autobús",cat:"ciudad",ex:"El autobús llega tarde."},
-{de:"die U-Bahn",es:"el metro",cat:"ciudad",ex:"Tomo el metro."},
-{de:"der Zug",es:"el tren",cat:"ciudad",ex:"El tren a Madrid."},
-{de:"das Flugzeug",es:"el avión",cat:"ciudad",ex:"Viajo en avión."},
-{de:"der Flughafen",es:"el aeropuerto",cat:"ciudad",ex:"Vamos al aeropuerto."},
-{de:"der Bahnhof",es:"la estación",cat:"ciudad",ex:"La estación de tren."},
-{de:"die Haltestelle",es:"la parada",cat:"ciudad",ex:"La parada de autobús."},
-{de:"das Taxi",es:"el taxi",cat:"ciudad",ex:"Llamamos un taxi."},
-{de:"die Bruecke",es:"el puente",cat:"ciudad",ex:"Cruzamos el puente."},
-{de:"die Ecke",es:"la esquina",cat:"ciudad",ex:"En la esquina hay una farmacia."},
-{de:"rechts",es:"a la derecha",cat:"ciudad",ex:"Gira a la derecha."},
-{de:"links",es:"a la izquierda",cat:"ciudad",ex:"Gira a la izquierda."},
-{de:"geradeaus",es:"recto",cat:"ciudad",ex:"Sigue recto."},
-{de:"nah",es:"cerca",cat:"ciudad",ex:"Está muy cerca."},
-{de:"weit",es:"lejos",cat:"ciudad",ex:"Está lejos de aquí."},
-{de:"die Karte",es:"el mapa",cat:"ciudad",ex:"¿Tienes un mapa?"},
+{de:"die Stadt",en:"the city",es:"la ciudad",cat:"ciudad",ex:"Barcelona es una ciudad bonita."},
+{de:"die Strasse",en:"the street",es:"la calle",cat:"ciudad",ex:"Vivo en esta calle."},
+{de:"der Platz",en:"the square",es:"la plaza",cat:"ciudad",ex:"Nos vemos en la plaza."},
+{de:"das Geschaeft",en:"the shop",es:"la tienda",cat:"ciudad",ex:"La tienda cierra a las nueve."},
+{de:"der Markt",en:"the market",es:"el mercado",cat:"ciudad",ex:"Voy al mercado."},
+{de:"die Bank",en:"the bank",es:"el banco",cat:"ciudad",ex:"Necesito ir al banco."},
+{de:"die Apotheke",en:"the pharmacy",es:"la farmacia",cat:"ciudad",ex:"¿Hay una farmacia cerca?"},
+{de:"das Krankenhaus",en:"the hospital",es:"el hospital",cat:"ciudad",ex:"El hospital está lejos."},
+{de:"die Kirche",en:"the church",es:"la iglesia",cat:"ciudad",ex:"La iglesia es antigua."},
+{de:"der Park",en:"the park",es:"el parque",cat:"ciudad",ex:"Paseo por el parque."},
+{de:"der Strand",en:"the beach",es:"la playa",cat:"ciudad",ex:"Vamos a la playa."},
+{de:"das Auto",en:"the car",es:"el coche",cat:"ciudad",ex:"Voy en coche."},
+{de:"der Bus",en:"the bus",es:"el autobús",cat:"ciudad",ex:"El autobús llega tarde."},
+{de:"die U-Bahn",en:"the subway",es:"el metro",cat:"ciudad",ex:"Tomo el metro."},
+{de:"der Zug",en:"the train",es:"el tren",cat:"ciudad",ex:"El tren a Madrid."},
+{de:"das Flugzeug",en:"the airplane",es:"el avión",cat:"ciudad",ex:"Viajo en avión."},
+{de:"der Flughafen",en:"the airport",es:"el aeropuerto",cat:"ciudad",ex:"Vamos al aeropuerto."},
+{de:"der Bahnhof",en:"the station",es:"la estación",cat:"ciudad",ex:"La estación de tren."},
+{de:"die Haltestelle",en:"the stop",es:"la parada",cat:"ciudad",ex:"La parada de autobús."},
+{de:"das Taxi",en:"the taxi",es:"el taxi",cat:"ciudad",ex:"Llamamos un taxi."},
+{de:"die Bruecke",en:"the bridge",es:"el puente",cat:"ciudad",ex:"Cruzamos el puente."},
+{de:"die Ecke",en:"the corner",es:"la esquina",cat:"ciudad",ex:"En la esquina hay una farmacia."},
+{de:"rechts",en:"right",es:"a la derecha",cat:"ciudad",ex:"Gira a la derecha."},
+{de:"links",en:"left",es:"a la izquierda",cat:"ciudad",ex:"Gira a la izquierda."},
+{de:"geradeaus",en:"straight ahead",es:"recto",cat:"ciudad",ex:"Sigue recto."},
+{de:"nah",en:"close/near",es:"cerca",cat:"ciudad",ex:"Está muy cerca."},
+{de:"weit",en:"far",es:"lejos",cat:"ciudad",ex:"Está lejos de aquí."},
+{de:"die Karte",en:"the map",es:"el mapa",cat:"ciudad",ex:"¿Tienes un mapa?"},
 // -- Arbeit & Business --
-{de:"die Arbeit",es:"el trabajo",cat:"trabajo",ex:"Tengo mucho trabajo."},
-{de:"das Buero",es:"la oficina",cat:"trabajo",ex:"Voy a la oficina."},
-{de:"das Treffen",es:"la reunión",cat:"trabajo",ex:"Tengo una reunión a las tres."},
-{de:"das Projekt",es:"el proyecto",cat:"trabajo",ex:"Un nuevo proyecto."},
-{de:"der Kunde",es:"el cliente",cat:"trabajo",ex:"El cliente está contento."},
-{de:"das Problem",es:"el problema",cat:"trabajo",ex:"Tenemos un problema."},
-{de:"die Loesung",es:"la solución",cat:"trabajo",ex:"Encontramos la solución."},
-{de:"die E-Mail",es:"el correo",cat:"trabajo",ex:"Te envío un correo."},
-{de:"das Internet",es:"internet",cat:"trabajo",ex:"No hay internet."},
-{de:"die Seite",es:"la página",cat:"trabajo",ex:"La página web."},
-{de:"das Passwort",es:"la contraseña",cat:"trabajo",ex:"Olvidé mi contraseña."},
-{de:"die Nachricht",es:"el mensaje",cat:"trabajo",ex:"Te envío un mensaje."},
-{de:"das Handy",es:"el móvil",cat:"trabajo",ex:"¿Dónde está mi móvil?"},
-{de:"die Anzeige",es:"el anuncio",cat:"trabajo",ex:"Creamos un anuncio."},
-{de:"die Kampagne",es:"la campaña",cat:"trabajo",ex:"La campaña funciona bien."},
-{de:"der Preis",es:"el precio",cat:"trabajo",ex:"¿Cuál es el precio?"},
-{de:"die Zahlung",es:"el pago",cat:"trabajo",ex:"El pago está pendiente."},
-{de:"das Ergebnis",es:"el resultado",cat:"trabajo",ex:"Los resultados son buenos."},
-{de:"die Idee",es:"la idea",cat:"trabajo",ex:"Tengo una idea."},
-{de:"das Ziel",es:"el objetivo",cat:"trabajo",ex:"Nuestro objetivo es crecer."},
-{de:"die Erfahrung",es:"la experiencia",cat:"trabajo",ex:"Tengo experiencia."},
-{de:"die Moeglichkeit",es:"la oportunidad",cat:"trabajo",ex:"Es una buena oportunidad."},
-{de:"der Vertrag",es:"el contrato",cat:"trabajo",ex:"Firmamos el contrato."},
-{de:"das Team",es:"el equipo",cat:"trabajo",ex:"Un buen equipo."},
+{de:"die Arbeit",en:"the work",es:"el trabajo",cat:"trabajo",ex:"Tengo mucho trabajo."},
+{de:"das Buero",en:"the office",es:"la oficina",cat:"trabajo",ex:"Voy a la oficina."},
+{de:"das Treffen",en:"the meeting",es:"la reunión",cat:"trabajo",ex:"Tengo una reunión a las tres."},
+{de:"das Projekt",en:"the project",es:"el proyecto",cat:"trabajo",ex:"Un nuevo proyecto."},
+{de:"der Kunde",en:"the client",es:"el cliente",cat:"trabajo",ex:"El cliente está contento."},
+{de:"das Problem",en:"the problem",es:"el problema",cat:"trabajo",ex:"Tenemos un problema."},
+{de:"die Loesung",en:"the solution",es:"la solución",cat:"trabajo",ex:"Encontramos la solución."},
+{de:"die E-Mail",en:"the email",es:"el correo",cat:"trabajo",ex:"Te envío un correo."},
+{de:"das Internet",en:"the internet",es:"internet",cat:"trabajo",ex:"No hay internet."},
+{de:"die Seite",en:"the page",es:"la página",cat:"trabajo",ex:"La página web."},
+{de:"das Passwort",en:"the password",es:"la contraseña",cat:"trabajo",ex:"Olvidé mi contraseña."},
+{de:"die Nachricht",en:"the message",es:"el mensaje",cat:"trabajo",ex:"Te envío un mensaje."},
+{de:"das Handy",en:"the mobile phone",es:"el móvil",cat:"trabajo",ex:"¿Dónde está mi móvil?"},
+{de:"die Anzeige",en:"the ad",es:"el anuncio",cat:"trabajo",ex:"Creamos un anuncio."},
+{de:"die Kampagne",en:"the campaign",es:"la campaña",cat:"trabajo",ex:"La campaña funciona bien."},
+{de:"der Preis",en:"the price",es:"el precio",cat:"trabajo",ex:"¿Cuál es el precio?"},
+{de:"die Zahlung",en:"the payment",es:"el pago",cat:"trabajo",ex:"El pago está pendiente."},
+{de:"das Ergebnis",en:"the result",es:"el resultado",cat:"trabajo",ex:"Los resultados son buenos."},
+{de:"die Idee",en:"the idea",es:"la idea",cat:"trabajo",ex:"Tengo una idea."},
+{de:"das Ziel",en:"the goal",es:"el objetivo",cat:"trabajo",ex:"Nuestro objetivo es crecer."},
+{de:"die Erfahrung",en:"the experience",es:"la experiencia",cat:"trabajo",ex:"Tengo experiencia."},
+{de:"die Moeglichkeit",en:"the opportunity",es:"la oportunidad",cat:"trabajo",ex:"Es una buena oportunidad."},
+{de:"der Vertrag",en:"the contract",es:"el contrato",cat:"trabajo",ex:"Firmamos el contrato."},
+{de:"das Team",en:"the team",es:"el equipo",cat:"trabajo",ex:"Un buen equipo."},
 // -- Adjektive --
-{de:"gross",es:"grande",cat:"adjetivos",ex:"Una casa grande."},
-{de:"klein",es:"pequeño",cat:"adjetivos",ex:"Un pueblo pequeño."},
-{de:"neu",es:"nuevo",cat:"adjetivos",ex:"Un coche nuevo."},
-{de:"alt",es:"viejo",cat:"adjetivos",ex:"Un edificio viejo."},
-{de:"jung",es:"joven",cat:"adjetivos",ex:"Es muy joven."},
-{de:"schoen",es:"bonito",cat:"adjetivos",ex:"Un día bonito."},
-{de:"haesslich",es:"feo",cat:"adjetivos",ex:"El edificio es feo."},
-{de:"gut",es:"bueno",cat:"adjetivos",ex:"Es un buen restaurante."},
-{de:"schlecht",es:"malo",cat:"adjetivos",ex:"El tiempo está malo."},
-{de:"schnell",es:"rápido",cat:"adjetivos",ex:"El tren es rápido."},
-{de:"langsam",es:"lento",cat:"adjetivos",ex:"Camina lento."},
-{de:"einfach",es:"fácil",cat:"adjetivos",ex:"Es muy fácil."},
-{de:"schwierig",es:"difícil",cat:"adjetivos",ex:"Es bastante difícil."},
-{de:"wichtig",es:"importante",cat:"adjetivos",ex:"Es muy importante."},
-{de:"moeglich",es:"posible",cat:"adjetivos",ex:"¿Es posible?"},
-{de:"noetig",es:"necesario",cat:"adjetivos",ex:"Es necesario."},
-{de:"fertig",es:"listo",cat:"adjetivos",ex:"¿Estás listo?"},
-{de:"richtig",es:"correcto",cat:"adjetivos",ex:"La respuesta correcta."},
-{de:"falsch",es:"incorrecto",cat:"adjetivos",ex:"Eso es incorrecto."},
-{de:"offen",es:"abierto",cat:"adjetivos",ex:"La tienda está abierta."},
-{de:"geschlossen",es:"cerrado",cat:"adjetivos",ex:"El banco está cerrado."},
-{de:"heiss",es:"caliente",cat:"adjetivos",ex:"El café está caliente."},
-{de:"kalt",es:"frío",cat:"adjetivos",ex:"Hoy hace frío."},
-{de:"warm",es:"caluroso",cat:"adjetivos",ex:"Un día caluroso."},
-{de:"teuer",es:"caro",cat:"adjetivos",ex:"Es demasiado caro."},
-{de:"billig",es:"barato",cat:"adjetivos",ex:"Este restaurante es barato."},
-{de:"frei",es:"libre",cat:"adjetivos",ex:"¿Está libre esta mesa?"},
-{de:"besetzt",es:"ocupado",cat:"adjetivos",ex:"Estoy ocupado."},
-{de:"gluecklich",es:"feliz",cat:"adjetivos",ex:"Soy feliz aquí."},
-{de:"traurig",es:"triste",cat:"adjetivos",ex:"Estoy un poco triste."},
-{de:"muede",es:"cansado",cat:"adjetivos",ex:"Estoy muy cansado."},
-{de:"krank",es:"enfermo",cat:"adjetivos",ex:"Estoy enfermo."},
-{de:"gesund",es:"sano",cat:"adjetivos",ex:"Comida sana."},
-{de:"interessant",es:"interesante",cat:"adjetivos",ex:"Un libro interesante."},
-{de:"langweilig",es:"aburrido",cat:"adjetivos",ex:"La película es aburrida."},
-{de:"lustig",es:"divertido",cat:"adjetivos",ex:"Es muy divertido."},
-{de:"leer",es:"vacío",cat:"adjetivos",ex:"El vaso está vacío."},
-{de:"voll",es:"lleno",cat:"adjetivos",ex:"El restaurante está lleno."},
-{de:"gleich",es:"igual",cat:"adjetivos",ex:"Da igual."},
-{de:"anders",es:"diferente",cat:"adjetivos",ex:"Es algo diferente."},
-{de:"perfekt",es:"perfecto",cat:"adjetivos",ex:"¡Perfecto!"},
-{de:"sicher",es:"seguro",cat:"adjetivos",ex:"¿Estás seguro?"},
-{de:"gefaehrlich",es:"peligroso",cat:"adjetivos",ex:"Es peligroso."},
-{de:"ruhig",es:"tranquilo",cat:"adjetivos",ex:"Un lugar tranquilo."},
-{de:"laut",es:"ruidoso",cat:"adjetivos",ex:"La calle es ruidosa."},
-{de:"allein",es:"solo",cat:"adjetivos",ex:"Vivo solo."},
-{de:"zusammen",es:"juntos",cat:"adjetivos",ex:"Vamos juntos."},
-{de:"bereit",es:"preparado",cat:"adjetivos",ex:"Estoy preparado."},
-{de:"zufrieden",es:"contento",cat:"adjetivos",ex:"Estoy contento con el resultado."},
-{de:"wuetend",es:"enfadado",cat:"adjetivos",ex:"Está enfadado."},
+{de:"gross",en:"big",es:"grande",cat:"adjetivos",ex:"Una casa grande."},
+{de:"klein",en:"small",es:"pequeño",cat:"adjetivos",ex:"Un pueblo pequeño."},
+{de:"neu",en:"new",es:"nuevo",cat:"adjetivos",ex:"Un coche nuevo."},
+{de:"alt",en:"old",es:"viejo",cat:"adjetivos",ex:"Un edificio viejo."},
+{de:"jung",en:"young",es:"joven",cat:"adjetivos",ex:"Es muy joven."},
+{de:"schoen",en:"beautiful",es:"bonito",cat:"adjetivos",ex:"Un día bonito."},
+{de:"haesslich",en:"ugly",es:"feo",cat:"adjetivos",ex:"El edificio es feo."},
+{de:"gut",en:"good",es:"bueno",cat:"adjetivos",ex:"Es un buen restaurante."},
+{de:"schlecht",en:"bad",es:"malo",cat:"adjetivos",ex:"El tiempo está malo."},
+{de:"schnell",en:"fast",es:"rápido",cat:"adjetivos",ex:"El tren es rápido."},
+{de:"langsam",en:"slow",es:"lento",cat:"adjetivos",ex:"Camina lento."},
+{de:"einfach",en:"easy",es:"fácil",cat:"adjetivos",ex:"Es muy fácil."},
+{de:"schwierig",en:"difficult",es:"difícil",cat:"adjetivos",ex:"Es bastante difícil."},
+{de:"wichtig",en:"important",es:"importante",cat:"adjetivos",ex:"Es muy importante."},
+{de:"moeglich",en:"possible",es:"posible",cat:"adjetivos",ex:"¿Es posible?"},
+{de:"noetig",en:"necessary",es:"necesario",cat:"adjetivos",ex:"Es necesario."},
+{de:"fertig",en:"ready",es:"listo",cat:"adjetivos",ex:"¿Estás listo?"},
+{de:"richtig",en:"correct",es:"correcto",cat:"adjetivos",ex:"La respuesta correcta."},
+{de:"falsch",en:"wrong/incorrect",es:"incorrecto",cat:"adjetivos",ex:"Eso es incorrecto."},
+{de:"offen",en:"open",es:"abierto",cat:"adjetivos",ex:"La tienda está abierta."},
+{de:"geschlossen",en:"closed",es:"cerrado",cat:"adjetivos",ex:"El banco está cerrado."},
+{de:"heiss",en:"hot",es:"caliente",cat:"adjetivos",ex:"El café está caliente."},
+{de:"kalt",en:"cold",es:"frío",cat:"adjetivos",ex:"Hoy hace frío."},
+{de:"warm",en:"warm",es:"caluroso",cat:"adjetivos",ex:"Un día caluroso."},
+{de:"teuer",en:"expensive",es:"caro",cat:"adjetivos",ex:"Es demasiado caro."},
+{de:"billig",en:"cheap",es:"barato",cat:"adjetivos",ex:"Este restaurante es barato."},
+{de:"frei",en:"free",es:"libre",cat:"adjetivos",ex:"¿Está libre esta mesa?"},
+{de:"besetzt",en:"busy/occupied",es:"ocupado",cat:"adjetivos",ex:"Estoy ocupado."},
+{de:"gluecklich",en:"happy",es:"feliz",cat:"adjetivos",ex:"Soy feliz aquí."},
+{de:"traurig",en:"sad",es:"triste",cat:"adjetivos",ex:"Estoy un poco triste."},
+{de:"muede",en:"tired",es:"cansado",cat:"adjetivos",ex:"Estoy muy cansado."},
+{de:"krank",en:"sick",es:"enfermo",cat:"adjetivos",ex:"Estoy enfermo."},
+{de:"gesund",en:"healthy",es:"sano",cat:"adjetivos",ex:"Comida sana."},
+{de:"interessant",en:"interesting",es:"interesante",cat:"adjetivos",ex:"Un libro interesante."},
+{de:"langweilig",en:"boring",es:"aburrido",cat:"adjetivos",ex:"La película es aburrida."},
+{de:"lustig",en:"funny",es:"divertido",cat:"adjetivos",ex:"Es muy divertido."},
+{de:"leer",en:"empty",es:"vacío",cat:"adjetivos",ex:"El vaso está vacío."},
+{de:"voll",en:"full",es:"lleno",cat:"adjetivos",ex:"El restaurante está lleno."},
+{de:"gleich",en:"same/equal",es:"igual",cat:"adjetivos",ex:"Da igual."},
+{de:"anders",en:"different",es:"diferente",cat:"adjetivos",ex:"Es algo diferente."},
+{de:"perfekt",en:"perfect",es:"perfecto",cat:"adjetivos",ex:"¡Perfecto!"},
+{de:"sicher",en:"sure/safe",es:"seguro",cat:"adjetivos",ex:"¿Estás seguro?"},
+{de:"gefaehrlich",en:"dangerous",es:"peligroso",cat:"adjetivos",ex:"Es peligroso."},
+{de:"ruhig",en:"quiet/calm",es:"tranquilo",cat:"adjetivos",ex:"Un lugar tranquilo."},
+{de:"laut",en:"loud/noisy",es:"ruidoso",cat:"adjetivos",ex:"La calle es ruidosa."},
+{de:"allein",en:"alone",es:"solo",cat:"adjetivos",ex:"Vivo solo."},
+{de:"zusammen",en:"together",es:"juntos",cat:"adjetivos",ex:"Vamos juntos."},
+{de:"bereit",en:"prepared",es:"preparado",cat:"adjetivos",ex:"Estoy preparado."},
+{de:"zufrieden",en:"satisfied",es:"contento",cat:"adjetivos",ex:"Estoy contento con el resultado."},
+{de:"wuetend",en:"angry",es:"enfadado",cat:"adjetivos",ex:"Está enfadado."},
 // -- Adverbien & Verbinder --
-{de:"sehr",es:"muy",cat:"adverbios",ex:"Muy bien."},
-{de:"auch",es:"también",cat:"adverbios",ex:"Yo también."},
-{de:"schon",es:"ya",cat:"adverbios",ex:"Ya he comido."},
-{de:"noch",es:"todavía",cat:"adverbios",ex:"Todavía no."},
-{de:"nur",es:"solo",cat:"adverbios",ex:"Solo un momento."},
-{de:"mehr",es:"más",cat:"adverbios",ex:"Quiero más."},
-{de:"weniger",es:"menos",cat:"adverbios",ex:"Menos ruido."},
-{de:"genug",es:"bastante",cat:"adverbios",ex:"Es bastante grande."},
-{de:"fast",es:"casi",cat:"adverbios",ex:"Casi llegamos."},
-{de:"vielleicht",es:"quizás",cat:"adverbios",ex:"Quizás mañana."},
-{de:"wirklich",es:"realmente",cat:"adverbios",ex:"Realmente me gusta."},
-{de:"hier",es:"aquí",cat:"adverbios",ex:"Estoy aquí."},
-{de:"dort",es:"allí",cat:"adverbios",ex:"Vive allí."},
-{de:"so",es:"así",cat:"adverbios",ex:"Así es."},
-{de:"und",es:"y",cat:"adverbios",ex:"Tú y yo."},
-{de:"oder",es:"o",cat:"adverbios",ex:"¿Café o té?"},
-{de:"aber",es:"pero",cat:"adverbios",ex:"Quiero ir, pero no puedo."},
-{de:"weil",es:"porque",cat:"adverbios",ex:"Porque me gusta."},
-{de:"wenn",es:"si",cat:"adverbios",ex:"Si quieres, vamos."},
-{de:"als/wenn",es:"cuando",cat:"adverbios",ex:"Cuando llegué a casa."},
-{de:"dass",es:"que",cat:"adverbios",ex:"Creo que sí."},
-{de:"wie",es:"como",cat:"adverbios",ex:"Como un profesional."},
-{de:"deshalb",es:"por eso",cat:"adverbios",ex:"Por eso estoy aquí."},
-{de:"trotzdem",es:"sin embargo",cat:"adverbios",ex:"Sin embargo, es posible."},
-{de:"also",es:"entonces",cat:"adverbios",ex:"Entonces, ¿qué hacemos?"},
-{de:"waehrend",es:"mientras",cat:"adverbios",ex:"Mientras como, leo."},
-{de:"ohne",es:"sin",cat:"adverbios",ex:"Sin azúcar."},
-{de:"mit",es:"con",cat:"adverbios",ex:"Con leche."},
-{de:"fuer",es:"para",cat:"adverbios",ex:"Para ti."},
-{de:"von",es:"de",cat:"adverbios",ex:"Soy de Alemania."},
-{de:"in",es:"en",cat:"adverbios",ex:"Vivo en Barcelona."},
-{de:"auf",es:"sobre",cat:"adverbios",ex:"El libro está sobre la mesa."},
-{de:"unter",es:"debajo",cat:"adverbios",ex:"Debajo de la mesa."},
-{de:"zwischen",es:"entre",cat:"adverbios",ex:"Entre tú y yo."},
-{de:"vor",es:"delante",cat:"adverbios",ex:"Delante de la puerta."},
-{de:"hinter",es:"detrás",cat:"adverbios",ex:"Detrás del edificio."},
-{de:"neben",es:"al lado",cat:"adverbios",ex:"Al lado del banco."},
+{de:"sehr",en:"very",es:"muy",cat:"adverbios",ex:"Muy bien."},
+{de:"auch",en:"also",es:"también",cat:"adverbios",ex:"Yo también."},
+{de:"schon",en:"already",es:"ya",cat:"adverbios",ex:"Ya he comido."},
+{de:"noch",en:"still",es:"todavía",cat:"adverbios",ex:"Todavía no."},
+{de:"nur",en:"only",es:"solo",cat:"adverbios",ex:"Solo un momento."},
+{de:"mehr",en:"more",es:"más",cat:"adverbios",ex:"Quiero más."},
+{de:"weniger",en:"less",es:"menos",cat:"adverbios",ex:"Menos ruido."},
+{de:"genug",en:"enough",es:"bastante",cat:"adverbios",ex:"Es bastante grande."},
+{de:"fast",en:"almost",es:"casi",cat:"adverbios",ex:"Casi llegamos."},
+{de:"vielleicht",en:"maybe",es:"quizás",cat:"adverbios",ex:"Quizás mañana."},
+{de:"wirklich",en:"really",es:"realmente",cat:"adverbios",ex:"Realmente me gusta."},
+{de:"hier",en:"here",es:"aquí",cat:"adverbios",ex:"Estoy aquí."},
+{de:"dort",en:"there",es:"allí",cat:"adverbios",ex:"Vive allí."},
+{de:"so",en:"so/like this",es:"así",cat:"adverbios",ex:"Así es."},
+{de:"und",en:"and",es:"y",cat:"adverbios",ex:"Tú y yo."},
+{de:"oder",en:"or",es:"o",cat:"adverbios",ex:"¿Café o té?"},
+{de:"aber",en:"but",es:"pero",cat:"adverbios",ex:"Quiero ir, pero no puedo."},
+{de:"weil",en:"because",es:"porque",cat:"adverbios",ex:"Porque me gusta."},
+{de:"wenn",en:"if",es:"si",cat:"adverbios",ex:"Si quieres, vamos."},
+{de:"als/wenn",en:"when",es:"cuando",cat:"adverbios",ex:"Cuando llegué a casa."},
+{de:"dass",en:"that",es:"que",cat:"adverbios",ex:"Creo que sí."},
+{de:"wie",en:"like/as",es:"como",cat:"adverbios",ex:"Como un profesional."},
+{de:"deshalb",en:"therefore",es:"por eso",cat:"adverbios",ex:"Por eso estoy aquí."},
+{de:"trotzdem",en:"however",es:"sin embargo",cat:"adverbios",ex:"Sin embargo, es posible."},
+{de:"also",en:"so/then",es:"entonces",cat:"adverbios",ex:"Entonces, ¿qué hacemos?"},
+{de:"waehrend",en:"while",es:"mientras",cat:"adverbios",ex:"Mientras como, leo."},
+{de:"ohne",en:"without",es:"sin",cat:"adverbios",ex:"Sin azúcar."},
+{de:"mit",en:"with",es:"con",cat:"adverbios",ex:"Con leche."},
+{de:"fuer",en:"for",es:"para",cat:"adverbios",ex:"Para ti."},
+{de:"von",en:"from/of",es:"de",cat:"adverbios",ex:"Soy de Alemania."},
+{de:"in",en:"in",es:"en",cat:"adverbios",ex:"Vivo en Barcelona."},
+{de:"auf",en:"on/upon",es:"sobre",cat:"adverbios",ex:"El libro está sobre la mesa."},
+{de:"unter",en:"under",es:"debajo",cat:"adverbios",ex:"Debajo de la mesa."},
+{de:"zwischen",en:"between",es:"entre",cat:"adverbios",ex:"Entre tú y yo."},
+{de:"vor",en:"in front of",es:"delante",cat:"adverbios",ex:"Delante de la puerta."},
+{de:"hinter",en:"behind",es:"detrás",cat:"adverbios",ex:"Detrás del edificio."},
+{de:"neben",en:"next to",es:"al lado",cat:"adverbios",ex:"Al lado del banco."},
 // -- Fragewoerter --
-{de:"was?",es:"¿qué?",cat:"preguntas",ex:"¿Qué quieres?"},
-{de:"wer?",es:"¿quién?",cat:"preguntas",ex:"¿Quién eres?"},
-{de:"wo?",es:"¿dónde?",cat:"preguntas",ex:"¿Dónde vives?"},
-{de:"wann?",es:"¿cuándo?",cat:"preguntas",ex:"¿Cuándo llegas?"},
-{de:"warum?",es:"¿por qué?",cat:"preguntas",ex:"¿Por qué no?"},
-{de:"wie?",es:"¿cómo?",cat:"preguntas",ex:"¿Cómo estás?"},
-{de:"wie viel?",es:"¿cuánto?",cat:"preguntas",ex:"¿Cuánto cuesta?"},
-{de:"wie viele?",es:"¿cuántos?",cat:"preguntas",ex:"¿Cuántos años tienes?"},
-{de:"welcher?",es:"¿cuál?",cat:"preguntas",ex:"¿Cuál prefieres?"},
+{de:"was?",en:"what?",es:"¿qué?",cat:"preguntas",ex:"¿Qué quieres?"},
+{de:"wer?",en:"who?",es:"¿quién?",cat:"preguntas",ex:"¿Quién eres?"},
+{de:"wo?",en:"where?",es:"¿dónde?",cat:"preguntas",ex:"¿Dónde vives?"},
+{de:"wann?",en:"when?",es:"¿cuándo?",cat:"preguntas",ex:"¿Cuándo llegas?"},
+{de:"warum?",en:"why?",es:"¿por qué?",cat:"preguntas",ex:"¿Por qué no?"},
+{de:"wie?",en:"how?",es:"¿cómo?",cat:"preguntas",ex:"¿Cómo estás?"},
+{de:"wie viel?",en:"how much?",es:"¿cuánto?",cat:"preguntas",ex:"¿Cuánto cuesta?"},
+{de:"wie viele?",en:"how many?",es:"¿cuántos?",cat:"preguntas",ex:"¿Cuántos años tienes?"},
+{de:"welcher?",en:"which?",es:"¿cuál?",cat:"preguntas",ex:"¿Cuál prefieres?"},
 // -- Koerper & Gesundheit --
-{de:"der Kopf",es:"la cabeza",cat:"cuerpo",ex:"Me duele la cabeza."},
-{de:"das Auge",es:"el ojo",cat:"cuerpo",ex:"Tiene los ojos verdes."},
-{de:"das Ohr",es:"la oreja",cat:"cuerpo",ex:"Me duele la oreja."},
-{de:"die Nase",es:"la nariz",cat:"cuerpo",ex:"Tiene la nariz roja."},
-{de:"der Mund",es:"la boca",cat:"cuerpo",ex:"Abre la boca."},
-{de:"die Hand",es:"la mano",cat:"cuerpo",ex:"Dame la mano."},
-{de:"der Fuss",es:"el pie",cat:"cuerpo",ex:"Me duele el pie."},
-{de:"der Ruecken",es:"la espalda",cat:"cuerpo",ex:"Me duele la espalda."},
-{de:"das Herz",es:"el corazón",cat:"cuerpo",ex:"Con todo mi corazón."},
-{de:"der Arzt",es:"el médico",cat:"cuerpo",ex:"Necesito un médico."},
-{de:"die Medizin",es:"la medicina",cat:"cuerpo",ex:"Tomo la medicina."},
-{de:"der Schmerz",es:"el dolor",cat:"cuerpo",ex:"Tengo dolor de cabeza."},
-{de:"die Gesundheit",es:"la salud",cat:"cuerpo",ex:"La salud es lo primero."},
-{de:"das Haar",es:"el pelo",cat:"cuerpo",ex:"Tiene el pelo largo."},
-{de:"der Arm",es:"el brazo",cat:"cuerpo",ex:"Me duele el brazo."},
-{de:"das Bein",es:"la pierna",cat:"cuerpo",ex:"Me duele la pierna."},
-{de:"der Zahn",es:"el diente",cat:"cuerpo",ex:"Me duele un diente."},
-{de:"der Finger",es:"el dedo",cat:"cuerpo",ex:"Me corté el dedo."},
-{de:"der Magen",es:"el estómago",cat:"cuerpo",ex:"Me duele el estómago."},
+{de:"der Kopf",en:"the head",es:"la cabeza",cat:"cuerpo",ex:"Me duele la cabeza."},
+{de:"das Auge",en:"the eye",es:"el ojo",cat:"cuerpo",ex:"Tiene los ojos verdes."},
+{de:"das Ohr",en:"the ear",es:"la oreja",cat:"cuerpo",ex:"Me duele la oreja."},
+{de:"die Nase",en:"the nose",es:"la nariz",cat:"cuerpo",ex:"Tiene la nariz roja."},
+{de:"der Mund",en:"the mouth",es:"la boca",cat:"cuerpo",ex:"Abre la boca."},
+{de:"die Hand",en:"the hand",es:"la mano",cat:"cuerpo",ex:"Dame la mano."},
+{de:"der Fuss",en:"the foot",es:"el pie",cat:"cuerpo",ex:"Me duele el pie."},
+{de:"der Ruecken",en:"the back",es:"la espalda",cat:"cuerpo",ex:"Me duele la espalda."},
+{de:"das Herz",en:"the heart",es:"el corazón",cat:"cuerpo",ex:"Con todo mi corazón."},
+{de:"der Arzt",en:"the doctor",es:"el médico",cat:"cuerpo",ex:"Necesito un médico."},
+{de:"die Medizin",en:"the medicine",es:"la medicina",cat:"cuerpo",ex:"Tomo la medicina."},
+{de:"der Schmerz",en:"the pain",es:"el dolor",cat:"cuerpo",ex:"Tengo dolor de cabeza."},
+{de:"die Gesundheit",en:"the health",es:"la salud",cat:"cuerpo",ex:"La salud es lo primero."},
+{de:"das Haar",en:"the hair",es:"el pelo",cat:"cuerpo",ex:"Tiene el pelo largo."},
+{de:"der Arm",en:"the arm",es:"el brazo",cat:"cuerpo",ex:"Me duele el brazo."},
+{de:"das Bein",en:"the leg",es:"la pierna",cat:"cuerpo",ex:"Me duele la pierna."},
+{de:"der Zahn",en:"the tooth",es:"el diente",cat:"cuerpo",ex:"Me duele un diente."},
+{de:"der Finger",en:"the finger",es:"el dedo",cat:"cuerpo",ex:"Me corté el dedo."},
+{de:"der Magen",en:"the stomach",es:"el estómago",cat:"cuerpo",ex:"Me duele el estómago."},
 // -- Natur & Wetter --
-{de:"die Sonne",es:"el sol",cat:"naturaleza",ex:"Hoy hace sol."},
-{de:"der Regen",es:"la lluvia",cat:"naturaleza",ex:"Mañana hay lluvia."},
-{de:"der Wind",es:"el viento",cat:"naturaleza",ex:"Hace mucho viento."},
-{de:"das Meer",es:"el mar",cat:"naturaleza",ex:"Me encanta el mar."},
-{de:"der Berg",es:"la montaña",cat:"naturaleza",ex:"Subimos la montaña."},
-{de:"der Fluss",es:"el río",cat:"naturaleza",ex:"El río es largo."},
-{de:"der Baum",es:"el árbol",cat:"naturaleza",ex:"Un árbol grande."},
-{de:"die Blume",es:"la flor",cat:"naturaleza",ex:"Las flores son bonitas."},
-{de:"der Himmel",es:"el cielo",cat:"naturaleza",ex:"El cielo está azul."},
-{de:"die Wolke",es:"la nube",cat:"naturaleza",ex:"No hay nubes hoy."},
-{de:"der Schnee",es:"la nieve",cat:"naturaleza",ex:"En Barcelona no nieva."},
-{de:"der Stern",es:"la estrella",cat:"naturaleza",ex:"Las estrellas brillan."},
-{de:"der Mond",es:"la luna",cat:"naturaleza",ex:"La luna llena."},
-{de:"die Erde",es:"la tierra",cat:"naturaleza",ex:"La tierra es redonda."},
-{de:"das Tier",es:"el animal",cat:"naturaleza",ex:"Me gustan los animales."},
-{de:"der Hund",es:"el perro",cat:"naturaleza",ex:"Tengo un perro."},
-{de:"die Katze",es:"el gato",cat:"naturaleza",ex:"El gato duerme."},
-{de:"der Vogel",es:"el pájaro",cat:"naturaleza",ex:"Los pájaros cantan."},
-{de:"das Wetter",es:"el clima",cat:"naturaleza",ex:"El clima aquí es bueno."},
+{de:"die Sonne",en:"the sun",es:"el sol",cat:"naturaleza",ex:"Hoy hace sol."},
+{de:"der Regen",en:"the rain",es:"la lluvia",cat:"naturaleza",ex:"Mañana hay lluvia."},
+{de:"der Wind",en:"the wind",es:"el viento",cat:"naturaleza",ex:"Hace mucho viento."},
+{de:"das Meer",en:"the sea",es:"el mar",cat:"naturaleza",ex:"Me encanta el mar."},
+{de:"der Berg",en:"the mountain",es:"la montaña",cat:"naturaleza",ex:"Subimos la montaña."},
+{de:"der Fluss",en:"the river",es:"el río",cat:"naturaleza",ex:"El río es largo."},
+{de:"der Baum",en:"the tree",es:"el árbol",cat:"naturaleza",ex:"Un árbol grande."},
+{de:"die Blume",en:"the flower",es:"la flor",cat:"naturaleza",ex:"Las flores son bonitas."},
+{de:"der Himmel",en:"the sky",es:"el cielo",cat:"naturaleza",ex:"El cielo está azul."},
+{de:"die Wolke",en:"the cloud",es:"la nube",cat:"naturaleza",ex:"No hay nubes hoy."},
+{de:"der Schnee",en:"the snow",es:"la nieve",cat:"naturaleza",ex:"En Barcelona no nieva."},
+{de:"der Stern",en:"the star",es:"la estrella",cat:"naturaleza",ex:"Las estrellas brillan."},
+{de:"der Mond",en:"the moon",es:"la luna",cat:"naturaleza",ex:"La luna llena."},
+{de:"die Erde",en:"the earth",es:"la tierra",cat:"naturaleza",ex:"La tierra es redonda."},
+{de:"das Tier",en:"the animal",es:"el animal",cat:"naturaleza",ex:"Me gustan los animales."},
+{de:"der Hund",en:"the dog",es:"el perro",cat:"naturaleza",ex:"Tengo un perro."},
+{de:"die Katze",en:"the cat",es:"el gato",cat:"naturaleza",ex:"El gato duerme."},
+{de:"der Vogel",en:"the bird",es:"el pájaro",cat:"naturaleza",ex:"Los pájaros cantan."},
+{de:"das Wetter",en:"the weather",es:"el clima",cat:"naturaleza",ex:"El clima aquí es bueno."},
 // -- Gefuehle --
-{de:"die Liebe",es:"el amor",cat:"emociones",ex:"El amor es bonito."},
-{de:"die Angst",es:"el miedo",cat:"emociones",ex:"Tengo miedo."},
-{de:"die Freude",es:"la alegría",cat:"emociones",ex:"¡Qué alegría!"},
-{de:"die Ueberraschung",es:"la sorpresa",cat:"emociones",ex:"¡Qué sorpresa!"},
-{de:"die Hoffnung",es:"la esperanza",cat:"emociones",ex:"Tengo esperanza."},
-{de:"der Traum",es:"el sueño",cat:"emociones",ex:"Mi sueño es viajar."},
-{de:"der Spass",es:"la diversión",cat:"emociones",ex:"¡Qué diversión!"},
-{de:"die Ruhe",es:"la calma",cat:"emociones",ex:"Necesito calma."},
-{de:"der Stress",es:"el estrés",cat:"emociones",ex:"Tengo mucho estrés."},
-{de:"die Lust",es:"las ganas",cat:"emociones",ex:"Tengo ganas de ir."},
-{de:"die Langeweile",es:"el aburrimiento",cat:"emociones",ex:"Muero de aburrimiento."},
-{de:"die Sorge",es:"la preocupación",cat:"emociones",ex:"No es una preocupación."},
-{de:"der Stolz",es:"el orgullo",cat:"emociones",ex:"Siento orgullo."},
+{de:"die Liebe",en:"the love",es:"el amor",cat:"emociones",ex:"El amor es bonito."},
+{de:"die Angst",en:"the fear",es:"el miedo",cat:"emociones",ex:"Tengo miedo."},
+{de:"die Freude",en:"the joy",es:"la alegría",cat:"emociones",ex:"¡Qué alegría!"},
+{de:"die Ueberraschung",en:"the surprise",es:"la sorpresa",cat:"emociones",ex:"¡Qué sorpresa!"},
+{de:"die Hoffnung",en:"the hope",es:"la esperanza",cat:"emociones",ex:"Tengo esperanza."},
+{de:"der Traum",en:"the dream",es:"el sueño",cat:"emociones",ex:"Mi sueño es viajar."},
+{de:"der Spass",en:"the fun",es:"la diversión",cat:"emociones",ex:"¡Qué diversión!"},
+{de:"die Ruhe",en:"the calm",es:"la calma",cat:"emociones",ex:"Necesito calma."},
+{de:"der Stress",en:"the stress",es:"el estrés",cat:"emociones",ex:"Tengo mucho estrés."},
+{de:"die Lust",en:"the desire",es:"las ganas",cat:"emociones",ex:"Tengo ganas de ir."},
+{de:"die Langeweile",en:"the boredom",es:"el aburrimiento",cat:"emociones",ex:"Muero de aburrimiento."},
+{de:"die Sorge",en:"the worry",es:"la preocupación",cat:"emociones",ex:"No es una preocupación."},
+{de:"der Stolz",en:"the pride",es:"el orgullo",cat:"emociones",ex:"Siento orgullo."},
 // -- Wichtige Ausdruecke --
-{de:"Wie viel kostet das?",es:"¿Cuánto cuesta?",cat:"ausdruecke",ex:"¿Cuánto cuesta este?"},
-{de:"Ich verstehe nicht",es:"No entiendo",cat:"ausdruecke",ex:"Lo siento, no entiendo."},
-{de:"Sprechen Sie Deutsch?",es:"¿Habla alemán?",cat:"ausdruecke",ex:"Perdón, ¿habla alemán?"},
-{de:"Ich spreche wenig Spanisch",es:"Hablo poco español",cat:"ausdruecke",ex:"Hablo poco español, lo siento."},
-{de:"Koennen Sie mir helfen?",es:"¿Puede ayudarme?",cat:"ausdruecke",ex:"Por favor, ¿puede ayudarme?"},
-{de:"Wo ist...?",es:"¿Dónde está...?",cat:"ausdruecke",ex:"¿Dónde está la estación?"},
-{de:"Ich haette gern...",es:"Me gustaría...",cat:"ausdruecke",ex:"Me gustaría un café."},
-{de:"Das macht nichts",es:"No importa",cat:"ausdruecke",ex:"No importa, está bien."},
-{de:"Natuerlich",es:"Claro",cat:"ausdruecke",ex:"Claro, sin problema."},
-{de:"In Ordnung",es:"Vale",cat:"ausdruecke",ex:"Vale, de acuerdo."},
-{de:"Viel Glueck",es:"Buena suerte",cat:"ausdruecke",ex:"Buena suerte con el examen."},
-{de:"Herzlichen Glueckwunsch",es:"Felicidades",cat:"ausdruecke",ex:"¡Felicidades por tu cumpleaños!"},
-{de:"Prost!",es:"¡Salud!",cat:"ausdruecke",ex:"¡Salud! Por nosotros."},
-{de:"Guten Appetit",es:"Buen provecho",cat:"ausdruecke",ex:"Buen provecho a todos."},
-{de:"Wie heisst du?",es:"¿Cómo te llamas?",cat:"ausdruecke",ex:"Hola, ¿cómo te llamas?"},
-{de:"Ich heisse...",es:"Me llamo...",cat:"ausdruecke",ex:"Me llamo Matthias."},
-{de:"Woher kommst du?",es:"¿De dónde eres?",cat:"ausdruecke",ex:"¿De dónde eres?"},
-{de:"Ich komme aus...",es:"Soy de...",cat:"ausdruecke",ex:"Soy de Alemania."},
-{de:"Wie alt bist du?",es:"¿Cuántos años tienes?",cat:"ausdruecke",ex:"¿Cuántos años tienes?"},
-{de:"Was machst du beruflich?",es:"¿A qué te dedicas?",cat:"ausdruecke",ex:"¿A qué te dedicas?"},
-{de:"Ich bin... von Beruf",es:"Soy...",cat:"ausdruecke",ex:"Soy marketero."},
-{de:"Mir gefaellt...",es:"Me gusta...",cat:"ausdruecke",ex:"Me gusta Barcelona."},
-{de:"Mir gefaellt nicht...",es:"No me gusta...",cat:"ausdruecke",ex:"No me gusta el frío."},
-{de:"Ich brauche...",es:"Necesito...",cat:"ausdruecke",ex:"Necesito un taxi."},
-{de:"Koennen Sie wiederholen?",es:"¿Puede repetir?",cat:"ausdruecke",ex:"¿Puede repetir, por favor?"},
-{de:"Langsamer bitte",es:"Más despacio, por favor",cat:"ausdruecke",ex:"Más despacio, por favor."},
-{de:"Ich bin verloren",es:"Estoy perdido",cat:"ausdruecke",ex:"Perdón, estoy perdido."},
-{de:"Wo ist die Toilette?",es:"¿Dónde está el baño?",cat:"ausdruecke",ex:"Perdone, ¿dónde está el baño?"},
-{de:"Haben Sie...?",es:"¿Tiene...?",cat:"ausdruecke",ex:"¿Tiene una mesa libre?"},
-{de:"Es gibt...",es:"Hay...",cat:"ausdruecke",ex:"Hay un restaurante cerca."},
+{de:"Wie viel kostet das?",en:"How much does it cost?",es:"¿Cuánto cuesta?",cat:"ausdruecke",ex:"¿Cuánto cuesta este?"},
+{de:"Ich verstehe nicht",en:"I don't understand",es:"No entiendo",cat:"ausdruecke",ex:"Lo siento, no entiendo."},
+{de:"Sprechen Sie Deutsch?",en:"Do you speak English?",es:"¿Habla alemán?",cat:"ausdruecke",ex:"Perdón, ¿habla alemán?"},
+{de:"Ich spreche wenig Spanisch",en:"I speak little Spanish",es:"Hablo poco español",cat:"ausdruecke",ex:"Hablo poco español, lo siento."},
+{de:"Koennen Sie mir helfen?",en:"Can you help me?",es:"¿Puede ayudarme?",cat:"ausdruecke",ex:"Por favor, ¿puede ayudarme?"},
+{de:"Wo ist...?",en:"Where is...?",es:"¿Dónde está...?",cat:"ausdruecke",ex:"¿Dónde está la estación?"},
+{de:"Ich haette gern...",en:"I would like...",es:"Me gustaría...",cat:"ausdruecke",ex:"Me gustaría un café."},
+{de:"Das macht nichts",en:"It doesn't matter",es:"No importa",cat:"ausdruecke",ex:"No importa, está bien."},
+{de:"Natuerlich",en:"Of course",es:"Claro",cat:"ausdruecke",ex:"Claro, sin problema."},
+{de:"In Ordnung",en:"Okay",es:"Vale",cat:"ausdruecke",ex:"Vale, de acuerdo."},
+{de:"Viel Glueck",en:"Good luck",es:"Buena suerte",cat:"ausdruecke",ex:"Buena suerte con el examen."},
+{de:"Herzlichen Glueckwunsch",en:"Congratulations",es:"Felicidades",cat:"ausdruecke",ex:"¡Felicidades por tu cumpleaños!"},
+{de:"Prost!",en:"Cheers!",es:"¡Salud!",cat:"ausdruecke",ex:"¡Salud! Por nosotros."},
+{de:"Guten Appetit",en:"Enjoy your meal",es:"Buen provecho",cat:"ausdruecke",ex:"Buen provecho a todos."},
+{de:"Wie heisst du?",en:"What's your name?",es:"¿Cómo te llamas?",cat:"ausdruecke",ex:"Hola, ¿cómo te llamas?"},
+{de:"Ich heisse...",en:"My name is...",es:"Me llamo...",cat:"ausdruecke",ex:"Me llamo Matthias."},
+{de:"Woher kommst du?",en:"Where are you from?",es:"¿De dónde eres?",cat:"ausdruecke",ex:"¿De dónde eres?"},
+{de:"Ich komme aus...",en:"I'm from...",es:"Soy de...",cat:"ausdruecke",ex:"Soy de Alemania."},
+{de:"Wie alt bist du?",en:"How old are you?",es:"¿Cuántos años tienes?",cat:"ausdruecke",ex:"¿Cuántos años tienes?"},
+{de:"Was machst du beruflich?",en:"What do you do for a living?",es:"¿A qué te dedicas?",cat:"ausdruecke",ex:"¿A qué te dedicas?"},
+{de:"Ich bin... von Beruf",en:"I am a... (profession)",es:"Soy...",cat:"ausdruecke",ex:"Soy marketero."},
+{de:"Mir gefaellt...",en:"I like...",es:"Me gusta...",cat:"ausdruecke",ex:"Me gusta Barcelona."},
+{de:"Mir gefaellt nicht...",en:"I don't like...",es:"No me gusta...",cat:"ausdruecke",ex:"No me gusta el frío."},
+{de:"Ich brauche...",en:"I need...",es:"Necesito...",cat:"ausdruecke",ex:"Necesito un taxi."},
+{de:"Koennen Sie wiederholen?",en:"Can you repeat?",es:"¿Puede repetir?",cat:"ausdruecke",ex:"¿Puede repetir, por favor?"},
+{de:"Langsamer bitte",en:"Slower please",es:"Más despacio, por favor",cat:"ausdruecke",ex:"Más despacio, por favor."},
+{de:"Ich bin verloren",en:"I'm lost",es:"Estoy perdido",cat:"ausdruecke",ex:"Perdón, estoy perdido."},
+{de:"Wo ist die Toilette?",en:"Where is the bathroom?",es:"¿Dónde está el baño?",cat:"ausdruecke",ex:"Perdone, ¿dónde está el baño?"},
+{de:"Haben Sie...?",en:"Do you have...?",es:"¿Tiene...?",cat:"ausdruecke",ex:"¿Tiene una mesa libre?"},
+{de:"Es gibt...",en:"There is...",es:"Hay...",cat:"ausdruecke",ex:"Hay un restaurante cerca."},
 // -- Farben --
-{de:"rot",es:"rojo",cat:"farben",ex:"Un coche rojo."},
-{de:"blau",es:"azul",cat:"farben",ex:"El cielo azul."},
-{de:"gruen",es:"verde",cat:"farben",ex:"Los árboles verdes."},
-{de:"gelb",es:"amarillo",cat:"farben",ex:"Un vestido amarillo."},
-{de:"schwarz",es:"negro",cat:"farben",ex:"Un gato negro."},
-{de:"weiss",es:"blanco",cat:"farben",ex:"La pared blanca."},
-{de:"grau",es:"gris",cat:"farben",ex:"Un día gris."},
-{de:"braun",es:"marrón",cat:"farben",ex:"Zapatos marrones."},
-{de:"orange",es:"naranja",cat:"farben",ex:"Zumo de naranja."},
-{de:"rosa",es:"rosa",cat:"farben",ex:"Flores rosas."},
+{de:"rot",en:"red",es:"rojo",cat:"farben",ex:"Un coche rojo."},
+{de:"blau",en:"blue",es:"azul",cat:"farben",ex:"El cielo azul."},
+{de:"gruen",en:"green",es:"verde",cat:"farben",ex:"Los árboles verdes."},
+{de:"gelb",en:"yellow",es:"amarillo",cat:"farben",ex:"Un vestido amarillo."},
+{de:"schwarz",en:"black",es:"negro",cat:"farben",ex:"Un gato negro."},
+{de:"weiss",en:"white",es:"blanco",cat:"farben",ex:"La pared blanca."},
+{de:"grau",en:"gray",es:"gris",cat:"farben",ex:"Un día gris."},
+{de:"braun",en:"brown",es:"marrón",cat:"farben",ex:"Zapatos marrones."},
+{de:"orange",en:"orange",es:"naranja",cat:"farben",ex:"Zumo de naranja."},
+{de:"rosa",en:"pink",es:"rosa",cat:"farben",ex:"Flores rosas."},
 // -- Bildung & Freizeit --
-{de:"die Schule",es:"la escuela",cat:"bildung",ex:"Los niños van a la escuela."},
-{de:"die Universitaet",es:"la universidad",cat:"bildung",ex:"Estudié en la universidad."},
-{de:"die Klasse",es:"la clase",cat:"bildung",ex:"La clase empieza a las nueve."},
-{de:"der Lehrer",es:"el profesor",cat:"bildung",ex:"El profesor explica bien."},
-{de:"der Schueler",es:"el estudiante",cat:"bildung",ex:"Soy estudiante."},
-{de:"die Sprache",es:"el idioma",cat:"bildung",ex:"Hablo tres idiomas."},
-{de:"das Wort",es:"la palabra",cat:"bildung",ex:"No conozco esta palabra."},
-{de:"der Satz",es:"la frase",cat:"bildung",ex:"Repite la frase."},
-{de:"die Musik",es:"la música",cat:"bildung",ex:"Me gusta la música."},
-{de:"der Film",es:"la película",cat:"bildung",ex:"Vamos a ver una película."},
-{de:"das Spiel",es:"el juego",cat:"bildung",ex:"Es un juego divertido."},
-{de:"der Sport",es:"el deporte",cat:"bildung",ex:"Hago deporte."},
-{de:"der Fussball",es:"el fútbol",cat:"bildung",ex:"Juego al fútbol."},
-{de:"das Foto",es:"la foto",cat:"bildung",ex:"¿Puedo tomar una foto?"},
-{de:"die Ferien",es:"las vacaciones",cat:"bildung",ex:"Estoy de vacaciones."},
-{de:"die Reise",es:"el viaje",cat:"bildung",ex:"Buen viaje."},
-{de:"die Party",es:"la fiesta",cat:"bildung",ex:"Vamos a una fiesta."},
-{de:"die Geschichte",es:"la historia",cat:"bildung",ex:"Una historia interesante."},
-{de:"die Kunst",es:"el arte",cat:"bildung",ex:"Me gusta el arte."},
-{de:"die Kultur",es:"la cultura",cat:"bildung",ex:"La cultura española."},
+{de:"die Schule",en:"the school",es:"la escuela",cat:"bildung",ex:"Los niños van a la escuela."},
+{de:"die Universitaet",en:"the university",es:"la universidad",cat:"bildung",ex:"Estudié en la universidad."},
+{de:"die Klasse",en:"the class",es:"la clase",cat:"bildung",ex:"La clase empieza a las nueve."},
+{de:"der Lehrer",en:"the teacher",es:"el profesor",cat:"bildung",ex:"El profesor explica bien."},
+{de:"der Schueler",en:"the student",es:"el estudiante",cat:"bildung",ex:"Soy estudiante."},
+{de:"die Sprache",en:"the language",es:"el idioma",cat:"bildung",ex:"Hablo tres idiomas."},
+{de:"das Wort",en:"the word",es:"la palabra",cat:"bildung",ex:"No conozco esta palabra."},
+{de:"der Satz",en:"the sentence",es:"la frase",cat:"bildung",ex:"Repite la frase."},
+{de:"die Musik",en:"the music",es:"la música",cat:"bildung",ex:"Me gusta la música."},
+{de:"der Film",en:"the movie",es:"la película",cat:"bildung",ex:"Vamos a ver una película."},
+{de:"das Spiel",en:"the game",es:"el juego",cat:"bildung",ex:"Es un juego divertido."},
+{de:"der Sport",en:"the sport",es:"el deporte",cat:"bildung",ex:"Hago deporte."},
+{de:"der Fussball",en:"soccer/football",es:"el fútbol",cat:"bildung",ex:"Juego al fútbol."},
+{de:"das Foto",en:"the photo",es:"la foto",cat:"bildung",ex:"¿Puedo tomar una foto?"},
+{de:"die Ferien",en:"the vacation",es:"las vacaciones",cat:"bildung",ex:"Estoy de vacaciones."},
+{de:"die Reise",en:"the trip",es:"el viaje",cat:"bildung",ex:"Buen viaje."},
+{de:"die Party",en:"the party",es:"la fiesta",cat:"bildung",ex:"Vamos a una fiesta."},
+{de:"die Geschichte",en:"the story/history",es:"la historia",cat:"bildung",ex:"Una historia interesante."},
+{de:"die Kunst",en:"the art",es:"el arte",cat:"bildung",ex:"Me gusta el arte."},
+{de:"die Kultur",en:"the culture",es:"la cultura",cat:"bildung",ex:"La cultura española."},
 ];
 
 // ============================================================
@@ -1361,30 +1624,94 @@ const DIALOGUES=[
 ]},
 ];
 
+// English translations for dialogues
+const DIALOGUE_EN={
+"Im Restaurant bestellen":{title:"Ordering at a restaurant",desc:"You're in a restaurant in Barcelona.",steps:[
+  {npcEn:"Good afternoon. Table for how many?",promptEn:"Say: For two, please.",opts:["For two, please.","I'm from Germany.","I don't understand."]},
+  {npcEn:"Perfect. Here's the menu. Would you like something to drink?",promptEn:"Order a water and a beer.",opts:["A water and a beer, please.","The bill, please.","Where is the bathroom?"]},
+  {npcEn:"Do you know what you'd like to eat?",promptEn:"Ask about the dish of the day.",opts:["What's the dish of the day?","I want to pay.","I'm not hungry."]},
+  {npcEn:"Today we have seafood paella. It's very tasty.",promptEn:"Say you'd like the paella.",opts:["Perfect, the paella for me.","I don't like fish.","Do you have something vegetarian?"]},
+  {npcEn:"Here you go. Enjoy your meal!",promptEn:"Thank them and say enjoy your meal.",opts:["Thank you very much. Enjoy your meal!","Goodbye.","Slower, please."]},
+  {npcEn:"Everything good? Did you enjoy it?",promptEn:"Say it was very tasty and ask for the bill.",opts:["Yes, it was very tasty. The bill, please.","No, it was bad.","I want more beer."]},
+]},
+"Nach dem Weg fragen":{title:"Asking for directions",desc:"You're looking for the nearest metro station.",steps:[
+  {npcEn:"Yes? How can I help you?",promptEn:"Politely ask for the nearest metro station.",opts:["Excuse me, where is the nearest metro station?","How much does it cost?","My name is Matthias."]},
+  {npcEn:"Go straight and then turn right at the second street.",promptEn:"Ask if it's far.",opts:["Is it far?","I don't understand anything.","I'd like a coffee."]},
+  {npcEn:"No, it's about five minutes on foot.",promptEn:"Thank them warmly.",opts:["Thank you very much, very kind.","I don't like walking.","Where is the bathroom?"]},
+]},
+"Im Supermarkt einkaufen":{title:"Shopping at the supermarket",desc:"You're buying groceries for the week.",steps:[
+  {npcEn:"Hello! Do you need a bag?",promptEn:"Say yes please.",opts:["Yes, a bag, please.","I don't speak Spanish.","Where is the metro?"]},
+  {npcEn:"That's fifteen euros fifty.",promptEn:"Ask if you can pay by card.",opts:["Can I pay by card?","That's too expensive.","I have no money."]},
+  {npcEn:"Yes, of course. Here's your receipt. Have a nice day!",promptEn:"Thank them and wish them a nice day too.",opts:["Thanks, you too. See you later!","Bye, good night.","How much does it cost?"]},
+]},
+"Sich vorstellen auf einer Party":{title:"Introducing yourself at a party",desc:"You're meeting new people at a brunch.",steps:[
+  {npcEn:"Hi! I haven't seen you here before. What's your name?",promptEn:"Introduce yourself.",opts:["Hi! My name is... Nice to meet you.","I don't understand.","The bill, please."]},
+  {npcEn:"Nice to meet you. Where are you from?",promptEn:"Say you're from your country but live in Barcelona.",opts:["I'm from abroad, but I live here in Barcelona.","I'm from Barcelona.","I don't know."]},
+  {npcEn:"Great! And what do you do for a living?",promptEn:"Talk about your job.",opts:["I work in digital marketing, specialized in online advertising.","I don't work.","Where is the bathroom?"]},
+  {npcEn:"Interesting! Do you like living in Barcelona?",promptEn:"Say you love Barcelona and explain why.",opts:["I love it! The climate, the food and the people are fantastic.","No, I don't like it.","It's very cold."]},
+  {npcEn:"Totally agree. Hey, can I have your number? We can meet up sometime.",promptEn:"Say yes and suggest a coffee.",opts:["Sure! We can have a coffee next week.","I don't have a phone.","Goodbye."]},
+]},
+"Beim Arzt":{title:"At the doctor",desc:"You have a headache and go to the doctor.",steps:[
+  {npcEn:"Good morning. What seems to be the problem?",promptEn:"Explain your headache.",opts:["Good morning. I've had a bad headache for two days.","I'd like a beer.","I'm fine, thanks."]},
+  {npcEn:"Do you have a fever or any other symptoms?",promptEn:"Say you don't have a fever but you're tired.",opts:["I don't have a fever, but I'm very tired.","Yes, I'm very hungry.","I don't understand the question."]},
+  {npcEn:"Take this medicine twice a day. If it doesn't improve in three days, come back.",promptEn:"Thank them and say goodbye.",opts:["Thank you very much, doctor. Goodbye.","How much does it cost?","I don't want to."]},
+]},
+"Ein Taxi nehmen":{title:"Taking a taxi",desc:"You need a taxi to the airport.",steps:[
+  {npcEn:"Hello! Where to?",promptEn:"Say you need to go to the airport.",opts:["To the airport, please.","To the beach.","I don't know where I'm going."]},
+  {npcEn:"OK. Are you in a hurry? There's a bit of traffic.",promptEn:"Say your flight is in two hours.",opts:["Yes, my flight leaves in two hours.","I have no money.","I don't care."]},
+  {npcEn:"Don't worry, we'll get there on time. That's twenty-five euros.",promptEn:"Pay and say thank you.",opts:["Here you go. Thank you very much, have a nice day.","That's too expensive.","Do you accept crypto?"]},
+]},
+"Im Café bestellen":{title:"Ordering at a cafe",desc:"You're working remotely from a cafe.",steps:[
+  {npcEn:"Good morning! What can I get you?",promptEn:"Order a coffee with milk.",opts:["A coffee with milk, please.","A large beer.","Nothing, thanks."]},
+  {npcEn:"For here or to go?",promptEn:"Say you'd like to stay here.",opts:["For here, please.","To go.","I don't understand."]},
+  {npcEn:"Would you like anything else? We have very good croissants.",promptEn:"Add a croissant.",opts:["Yes, a croissant too. How much is everything?","I'm not hungry.","Do you have wifi?"]},
+  {npcEn:"That's four euros twenty. Do you need the wifi password?",promptEn:"Say yes please and thank them.",opts:["Yes, please. Thank you very much.","I don't need wifi.","That's very expensive."]},
+]},
+"Eine Wohnung besichtigen":{title:"Viewing an apartment",desc:"You're viewing an apartment in Barcelona.",steps:[
+  {npcEn:"Hello, come in. This is the main room.",promptEn:"Ask how much the rent is.",opts:["Thanks. How much is the rent per month?","I don't like it.","Where is the metro?"]},
+  {npcEn:"It's nine hundred euros per month, utilities included.",promptEn:"Ask if pets are allowed.",opts:["Are pets allowed?","That's too expensive.","I want to buy the apartment."]},
+  {npcEn:"Yes, no problem. When would you like to move in?",promptEn:"Say you'd like to move in next month.",opts:["I'd like to move in next month, if possible.","Right now.","I'm not sure."]},
+]},
+};
+// Apply EN translations to dialogues
+DIALOGUES.forEach(d=>{
+  const en=DIALOGUE_EN[d.title];
+  if(en){
+    d.titleEn=en.title;d.descEn=en.desc;
+    d.steps.forEach((s,i)=>{
+      if(en.steps[i]){
+        s.npcEn=en.steps[i].npcEn;
+        s.promptEn=en.steps[i].promptEn;
+        if(en.steps[i].opts)s.options.forEach((o,j)=>{if(en.steps[i].opts[j])o.en=en.steps[i].opts[j]});
+      }
+    });
+  }
+});
+
 // ============================================================
 // VERB CONJUGATIONS — 20 most important verbs, presente
 // ============================================================
 const CONJUGATIONS=[
-{inf:"ser",de:"sein",forms:["soy","eres","es","somos","sois","son"]},
-{inf:"estar",de:"sein (Zustand)",forms:["estoy","estás","está","estamos","estáis","están"]},
-{inf:"tener",de:"haben",forms:["tengo","tienes","tiene","tenemos","tenéis","tienen"]},
-{inf:"hacer",de:"machen",forms:["hago","haces","hace","hacemos","hacéis","hacen"]},
-{inf:"ir",de:"gehen",forms:["voy","vas","va","vamos","vais","van"]},
-{inf:"poder",de:"koennen",forms:["puedo","puedes","puede","podemos","podéis","pueden"]},
-{inf:"querer",de:"wollen",forms:["quiero","quieres","quiere","queremos","queréis","quieren"]},
-{inf:"saber",de:"wissen",forms:["sé","sabes","sabe","sabemos","sabéis","saben"]},
-{inf:"decir",de:"sagen",forms:["digo","dices","dice","decimos","decís","dicen"]},
-{inf:"venir",de:"kommen",forms:["vengo","vienes","viene","venimos","venís","vienen"]},
-{inf:"hablar",de:"sprechen",forms:["hablo","hablas","habla","hablamos","habláis","hablan"]},
-{inf:"comer",de:"essen",forms:["como","comes","come","comemos","coméis","comen"]},
-{inf:"vivir",de:"leben",forms:["vivo","vives","vive","vivimos","vivís","viven"]},
-{inf:"dar",de:"geben",forms:["doy","das","da","damos","dais","dan"]},
-{inf:"ver",de:"sehen",forms:["veo","ves","ve","vemos","veis","ven"]},
-{inf:"poner",de:"stellen",forms:["pongo","pones","pone","ponemos","ponéis","ponen"]},
-{inf:"salir",de:"rausgehen",forms:["salgo","sales","sale","salimos","salís","salen"]},
-{inf:"conocer",de:"kennen",forms:["conozco","conoces","conoce","conocemos","conocéis","conocen"]},
-{inf:"pensar",de:"denken",forms:["pienso","piensas","piensa","pensamos","pensáis","piensan"]},
-{inf:"dormir",de:"schlafen",forms:["duermo","duermes","duerme","dormimos","dormís","duermen"]},
+{inf:"ser",de:"sein",en:"to be (identity)",forms:["soy","eres","es","somos","sois","son"]},
+{inf:"estar",de:"sein (Zustand)",en:"to be (state)",forms:["estoy","estás","está","estamos","estáis","están"]},
+{inf:"tener",de:"haben",en:"to have",forms:["tengo","tienes","tiene","tenemos","tenéis","tienen"]},
+{inf:"hacer",de:"machen",en:"to do/make",forms:["hago","haces","hace","hacemos","hacéis","hacen"]},
+{inf:"ir",de:"gehen",en:"to go",forms:["voy","vas","va","vamos","vais","van"]},
+{inf:"poder",de:"koennen",en:"to be able to",forms:["puedo","puedes","puede","podemos","podéis","pueden"]},
+{inf:"querer",de:"wollen",en:"to want",forms:["quiero","quieres","quiere","queremos","queréis","quieren"]},
+{inf:"saber",de:"wissen",en:"to know",forms:["sé","sabes","sabe","sabemos","sabéis","saben"]},
+{inf:"decir",de:"sagen",en:"to say",forms:["digo","dices","dice","decimos","decís","dicen"]},
+{inf:"venir",de:"kommen",en:"to come",forms:["vengo","vienes","viene","venimos","venís","vienen"]},
+{inf:"hablar",de:"sprechen",en:"to speak",forms:["hablo","hablas","habla","hablamos","habláis","hablan"]},
+{inf:"comer",de:"essen",en:"to eat",forms:["como","comes","come","comemos","coméis","comen"]},
+{inf:"vivir",de:"leben",en:"to live",forms:["vivo","vives","vive","vivimos","vivís","viven"]},
+{inf:"dar",de:"geben",en:"to give",forms:["doy","das","da","damos","dais","dan"]},
+{inf:"ver",de:"sehen",en:"to see",forms:["veo","ves","ve","vemos","veis","ven"]},
+{inf:"poner",de:"stellen",en:"to put",forms:["pongo","pones","pone","ponemos","ponéis","ponen"]},
+{inf:"salir",de:"rausgehen",en:"to go out",forms:["salgo","sales","sale","salimos","salís","salen"]},
+{inf:"conocer",de:"kennen",en:"to know (people)",forms:["conozco","conoces","conoce","conocemos","conocéis","conocen"]},
+{inf:"pensar",de:"denken",en:"to think",forms:["pienso","piensas","piensa","pensamos","pensáis","piensan"]},
+{inf:"dormir",de:"schlafen",en:"to sleep",forms:["duermo","duermes","duerme","dormimos","dormís","duermen"]},
 ];
 const PRONOUNS=["yo","tú","él/ella","nosotros","vosotros","ellos/ellas"];
 
@@ -1392,21 +1719,21 @@ const PRONOUNS=["yo","tú","él/ella","nosotros","vosotros","ellos/ellas"];
 // SENTENCE BUILDER DATA
 // ============================================================
 const SENTENCES=[
-{de:"Ich lebe in Barcelona.",es:["Yo","vivo","en","Barcelona"],extra:["como","casa","soy"]},
-{de:"Wo ist die naechste Apotheke?",es:["¿Dónde","está","la","farmacia","más","cercana?"],extra:["quiero","tengo","buena"]},
-{de:"Ich moechte einen Kaffee mit Milch.",es:["Me","gustaría","un","café","con","leche"],extra:["sin","para","dos"]},
-{de:"Wie viel kostet das?",es:["¿Cuánto","cuesta","esto?"],extra:["quiero","tengo","soy","puedo"]},
-{de:"Ich bin aus Deutschland.",es:["Soy","de","Alemania"],extra:["en","vivo","estoy","para"]},
-{de:"Kannst du mir helfen?",es:["¿Puedes","ayudarme?"],extra:["quiero","tengo","soy","como","dónde"]},
-{de:"Ich spreche ein wenig Spanisch.",es:["Hablo","un","poco","de","español"],extra:["mucho","con","para","soy"]},
-{de:"Er arbeitet im Buero.",es:["Él","trabaja","en","la","oficina"],extra:["come","vive","casa","playa"]},
-{de:"Wir gehen morgen an den Strand.",es:["Mañana","vamos","a","la","playa"],extra:["ayer","como","casa","en"]},
-{de:"Mir gefaellt die spanische Kultur.",es:["Me","gusta","la","cultura","española"],extra:["no","como","quiero","vivo"]},
-{de:"Meine Familie lebt in Deutschland.",es:["Mi","familia","vive","en","Alemania"],extra:["trabaja","come","Barcelona","casa"]},
-{de:"Ich muss morgen frueh aufstehen.",es:["Tengo","que","levantarme","temprano","mañana"],extra:["quiero","puedo","ayer","hoy"]},
-{de:"Entschuldigung, wo ist das Bad?",es:["Perdón,","¿dónde","está","el","baño?"],extra:["cuánto","quiero","tengo","cuesta"]},
-{de:"Die Rechnung bitte.",es:["La","cuenta,","por","favor"],extra:["mesa","carta","quiero","café"]},
-{de:"Wir sehen uns naechste Woche.",es:["Nos","vemos","la","semana","que","viene"],extra:["hoy","ayer","como","bien"]},
+{de:"Ich lebe in Barcelona.",en:"I live in Barcelona.",es:["Yo","vivo","en","Barcelona"],extra:["como","casa","soy"]},
+{de:"Wo ist die naechste Apotheke?",en:"Where is the nearest pharmacy?",es:["¿Dónde","está","la","farmacia","más","cercana?"],extra:["quiero","tengo","buena"]},
+{de:"Ich moechte einen Kaffee mit Milch.",en:"I would like a coffee with milk.",es:["Me","gustaría","un","café","con","leche"],extra:["sin","para","dos"]},
+{de:"Wie viel kostet das?",en:"How much does this cost?",es:["¿Cuánto","cuesta","esto?"],extra:["quiero","tengo","soy","puedo"]},
+{de:"Ich bin aus Deutschland.",en:"I am from Germany.",es:["Soy","de","Alemania"],extra:["en","vivo","estoy","para"]},
+{de:"Kannst du mir helfen?",en:"Can you help me?",es:["¿Puedes","ayudarme?"],extra:["quiero","tengo","soy","como","dónde"]},
+{de:"Ich spreche ein wenig Spanisch.",en:"I speak a little Spanish.",es:["Hablo","un","poco","de","español"],extra:["mucho","con","para","soy"]},
+{de:"Er arbeitet im Buero.",en:"He works in the office.",es:["Él","trabaja","en","la","oficina"],extra:["come","vive","casa","playa"]},
+{de:"Wir gehen morgen an den Strand.",en:"We're going to the beach tomorrow.",es:["Mañana","vamos","a","la","playa"],extra:["ayer","como","casa","en"]},
+{de:"Mir gefaellt die spanische Kultur.",en:"I like Spanish culture.",es:["Me","gusta","la","cultura","española"],extra:["no","como","quiero","vivo"]},
+{de:"Meine Familie lebt in Deutschland.",en:"My family lives in Germany.",es:["Mi","familia","vive","en","Alemania"],extra:["trabaja","come","Barcelona","casa"]},
+{de:"Ich muss morgen frueh aufstehen.",en:"I have to get up early tomorrow.",es:["Tengo","que","levantarme","temprano","mañana"],extra:["quiero","puedo","ayer","hoy"]},
+{de:"Entschuldigung, wo ist das Bad?",en:"Excuse me, where is the bathroom?",es:["Perdón,","¿dónde","está","el","baño?"],extra:["cuánto","quiero","tengo","cuesta"]},
+{de:"Die Rechnung bitte.",en:"The bill, please.",es:["La","cuenta,","por","favor"],extra:["mesa","carta","quiero","café"]},
+{de:"Wir sehen uns naechste Woche.",en:"See you next week.",es:["Nos","vemos","la","semana","que","viene"],extra:["hoy","ayer","como","bien"]},
 ];
 
 // ============================================================
@@ -1428,21 +1755,21 @@ const CATEGORIES={
 // ACHIEVEMENTS
 // ============================================================
 const ACHIEVEMENT_DEFS=[
-  {id:"first",name:"Erster Schritt",icon:"&#127947;",check:s=>s.learned>=1},
-  {id:"ten",name:"Zehn!",icon:"&#128293;",check:s=>s.learned>=10},
-  {id:"fifty",name:"Halbzeit",icon:"&#127942;",check:s=>s.learned>=50},
-  {id:"hundred",name:"Centenario",icon:"&#127881;",check:s=>s.learned>=100},
-  {id:"all",name:"Completo!",icon:"&#128081;",check:s=>s.learned>=500},
-  {id:"streak3",name:"3-Tage-Streak",icon:"&#128165;",check:s=>s.streak>=3},
-  {id:"streak7",name:"Wochenkrieger",icon:"&#9876;",check:s=>s.streak>=7},
-  {id:"streak30",name:"Monatsmeister",icon:"&#127775;",check:s=>s.streak>=30},
-  {id:"master10",name:"10 gemeistert",icon:"&#128142;",check:s=>s.mastered>=10},
-  {id:"sprint50",name:"Sprint-Star",icon:"&#9889;",check:s=>s.bestSprint>=50},
-  {id:"conv5",name:"Plauderer",icon:"&#128172;",check:s=>(s.convsCompleted||0)>=5},
-  {id:"conv20",name:"Konversationsprofi",icon:"&#127908;",check:s=>(s.convsCompleted||0)>=20},
-  {id:"conj5",name:"Konjugator",icon:"&#128300;",check:s=>(s.conjCompleted||0)>=5},
-  {id:"xp1000",name:"XP-Jaeger",icon:"&#128176;",check:s=>s.totalXP>=1000},
-  {id:"sessions20",name:"Stammgast",icon:"&#127793;",check:s=>s.sessions>=20},
+  {id:"first",get name(){return t('achFirst')},icon:"&#127947;",check:s=>s.learned>=1},
+  {id:"ten",get name(){return t('achTen')},icon:"&#128293;",check:s=>s.learned>=10},
+  {id:"fifty",get name(){return t('achFifty')},icon:"&#127942;",check:s=>s.learned>=50},
+  {id:"hundred",get name(){return t('achHundred')},icon:"&#127881;",check:s=>s.learned>=100},
+  {id:"all",get name(){return t('achAll')},icon:"&#128081;",check:s=>s.learned>=500},
+  {id:"streak3",get name(){return t('achStreak3')},icon:"&#128165;",check:s=>s.streak>=3},
+  {id:"streak7",get name(){return t('achStreak7')},icon:"&#9876;",check:s=>s.streak>=7},
+  {id:"streak30",get name(){return t('achStreak30')},icon:"&#127775;",check:s=>s.streak>=30},
+  {id:"master10",get name(){return t('achMaster10')},icon:"&#128142;",check:s=>s.mastered>=10},
+  {id:"sprint50",get name(){return t('achSprint50')},icon:"&#9889;",check:s=>s.bestSprint>=50},
+  {id:"conv5",get name(){return t('achConv5')},icon:"&#128172;",check:s=>(s.convsCompleted||0)>=5},
+  {id:"conv20",get name(){return t('achConv20')},icon:"&#127908;",check:s=>(s.convsCompleted||0)>=20},
+  {id:"conj5",get name(){return t('achConj5')},icon:"&#128300;",check:s=>(s.conjCompleted||0)>=5},
+  {id:"xp1000",get name(){return t('achXP1000')},icon:"&#128176;",check:s=>s.totalXP>=1000},
+  {id:"sessions20",get name(){return t('achSessions20')},icon:"&#127793;",check:s=>s.sessions>=20},
 ];
 
 // ============================================================
@@ -1462,13 +1789,13 @@ const DEFAULT_STATE={
 };
 
 function loadState(){
-  try{const s=localStorage.getItem('vamos_state_v2');state=s?{...DEFAULT_STATE,...JSON.parse(s)}:{...DEFAULT_STATE}}
+  try{const s=localStorage.getItem(getStorageKey());state=s?{...DEFAULT_STATE,...JSON.parse(s)}:{...DEFAULT_STATE}}
   catch(e){state={...DEFAULT_STATE}}
   const today=getToday();
   if(state.lastActiveDate&&daysBetween(state.lastActiveDate,today)>1)state.streak=0;
   if(state.dailyDate!==today){state.dailyDone=0;state.dailyDate=today}
 }
-function saveState(){localStorage.setItem('vamos_state_v2',JSON.stringify(state))}
+function saveState(){localStorage.setItem(getStorageKey(),JSON.stringify(state))}
 function getToday(){return new Date().toISOString().slice(0,10)}
 function daysBetween(a,b){return Math.floor((new Date(b)-new Date(a))/86400000)}
 
@@ -1539,7 +1866,7 @@ function switchTab(t){
 function goHome(){switchTab('home')}
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active')}
 function showToast(m){const t=document.createElement('div');t.className='toast';t.innerHTML=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
-function showLevelUp(l){const o=document.createElement('div');o.className='level-up-overlay';o.innerHTML=`<div class="level-up-card"><div class="level-up-icon">&#127941;</div><h2>Level ${l}!</h2><p>Weiter so!</p><button class="btn-primary" onclick="this.closest('.level-up-overlay').remove()">Weiter</button></div>`;document.body.appendChild(o);spawnConfetti()}
+function showLevelUp(l){const o=document.createElement('div');o.className='level-up-overlay';o.innerHTML=`<div class="level-up-card"><div class="level-up-icon">&#127941;</div><h2>Level ${l}!</h2><p>${t('levelUp')}</p><button class="btn-primary" onclick="this.closest('.level-up-overlay').remove()">${t('levelUpBtn')}</button></div>`;document.body.appendChild(o);spawnConfetti()}
 function spawnConfetti(){const c=document.createElement('div');c.className='confetti-container';const cols=['#e8593c','#f59e0b','#22c55e','#3b82f6','#8b5cf6','#ec4899'];for(let i=0;i<25;i++){const p=document.createElement('div');p.className='confetti-piece';p.style.cssText=`left:${(Math.random()-.5)*200}px;background:${cols[i%cols.length]};animation-delay:${Math.random()*.3}s;animation-duration:${.8+Math.random()*.4}s`;c.appendChild(p)}document.body.appendChild(c);setTimeout(()=>c.remove(),1500)}
 function speak(t){if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=0.85;speechSynthesis.speak(u)}
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
@@ -1553,6 +1880,16 @@ function renderHome(){
   const s=getStats();
   document.getElementById('streak-count').textContent=state.streak;
   document.getElementById('xp-count').textContent=state.xp;
+  document.getElementById('welcome-text').textContent=t('welcomeTitle');
+  document.getElementById('welcome-sub').textContent=t('welcomeSub');
+
+  // Update mode cards
+  updateModeCards();
+  // Update stat labels
+  document.querySelectorAll('.stat-label').forEach(el=>{
+    const map={'Gelernt':'learned','Perfekt':'perfect','Quote':'accuracy','Dialoge':'dialogues'};
+    for(const[de,key] of Object.entries(map)){if(el.textContent===de||el.dataset.key===key){el.textContent=t(key);el.dataset.key=key;break}}
+  });
   document.getElementById('stat-learned').textContent=s.learned;
   document.getElementById('stat-mastered').textContent=s.mastered;
   document.getElementById('stat-accuracy').textContent=s.accuracy+'%';
@@ -1560,18 +1897,19 @@ function renderHome(){
   const pct=Math.min(100,Math.round(state.dailyDone/12*100));
   document.getElementById('daily-fill').style.width=pct+'%';
   document.getElementById('daily-done').textContent=state.dailyDone;
-  document.getElementById('daily-text').textContent=pct>=100?'Tagesziel erreicht!':pct>=50?'Gut dabei!':'Los geht\'s!';
+  document.getElementById('daily-text').textContent=pct>=100?t('dailyDone'):pct>=50?t('dailyHalf'):t('dailyStart');
+  document.querySelector('.daily-goal-label').innerHTML=`${t('dailyLabel')} <span id="daily-done">${state.dailyDone}</span> / <span id="daily-target">12</span> ${t('words')}`;
 
   // Daily session recommendation
   const dsBox=document.getElementById('daily-session-box');
   if(state.dailyDone<12){
     dsBox.innerHTML=`<div class="daily-session" onclick="startDailySession()">
-      <h4>&#127919; Empfohlene Session starten</h4>
-      <p>Optimaler Mix: Wiederholen → Uebersetzen → Dialog</p>
+      <h4>&#127919; ${t('recommendedSession')}</h4>
+      <p>${t('recommendedDesc')}</p>
       <div class="ds-steps">
-        <span class="ds-step">&#128218; Review</span>
-        <span class="ds-step">&#128221; Uebersetzen</span>
-        <span class="ds-step">&#128172; Dialog</span>
+        <span class="ds-step">&#128218; ${t('dsReview')}</span>
+        <span class="ds-step">&#128221; ${t('dsTranslate')}</span>
+        <span class="ds-step">&#128172; ${t('dsDialog')}</span>
       </div>
     </div>`;
   }else{dsBox.innerHTML=''}
@@ -1580,7 +1918,7 @@ function renderHome(){
   const due=getDueWords();
   const box=document.getElementById('srs-due-box');
   if(due.length>0){
-    box.innerHTML=`<div class="srs-due" onclick="startSRSReview()"><h4>&#128218; ${due.length} Woerter faellig</h4><p>Jetzt wiederholen fuer maximalen Lernerfolg</p></div>`;
+    box.innerHTML=`<div class="srs-due" onclick="startSRSReview()"><h4>&#128218; ${due.length} ${t('wordsDue')}</h4><p>${t('reviewNow')}</p></div>`;
   }else{box.innerHTML=''}
 
   // 4-Week Plan
@@ -1591,14 +1929,16 @@ function renderHome(){
   const mBox=document.getElementById('mistake-box');
   if(mistakeCount>0){
     mBox.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0">
-      <span class="mistake-badge" onclick="startMistakeDrill()">&#128308; ${mistakeCount} Fehler zum Wiederholen</span>
+      <span class="mistake-badge" onclick="startMistakeDrill()">&#128308; ${mistakeCount} ${t('errorsToReview')}</span>
     </div>`;
   }else{mBox.innerHTML=''}
 
   // Grammar
+  document.querySelector('#grammar-section h3').textContent=t('grammarTitle');
   document.getElementById('grammar-cards').innerHTML=renderGrammar();
 
   // Categories
+  document.querySelector('.category-section:last-of-type h3').textContent=t('categoriesTitle');
   const list=document.getElementById('cat-list');list.innerHTML='';
   for(const[key,cat] of Object.entries(CATEGORIES)){
     const wds=WORDS.map((w,i)=>({w,i})).filter(x=>x.w.cat===key);
@@ -1606,9 +1946,41 @@ function renderHome(){
     const p=Math.round(learned/wds.length*100);
     const item=document.createElement('div');item.className='cat-item';
     item.onclick=()=>{selectedCategory=key;startMode('learn')};
-    item.innerHTML=`<div class="cat-icon">${cat.icon}</div><div class="cat-info"><div class="cat-name">${cat.name}</div><div class="cat-count">${learned}/${wds.length}</div></div><div class="cat-progress"><div class="cat-progress-fill" style="width:${p}%"></div></div>`;
+    item.innerHTML=`<div class="cat-icon">${cat.icon}</div><div class="cat-info"><div class="cat-name">${getCatName(key)}</div><div class="cat-count">${learned}/${wds.length}</div></div><div class="cat-progress"><div class="cat-progress-fill" style="width:${p}%"></div></div>`;
     list.appendChild(item);
   }
+}
+
+function getCatName(key){
+  const map={saludos:'catSaludos',pronombres:'catPronombres',verbos:'catVerbos',numeros:'catNumeros',
+    familia:'catFamilia',comida:'catComida',casa:'catCasa',ciudad:'catCiudad',trabajo:'catTrabajo',
+    adjetivos:'catAdjetivos',adverbios:'catAdverbios',preguntas:'catPreguntas',cuerpo:'catCuerpo',
+    naturaleza:'catNaturaleza',emociones:'catEmociones',ausdruecke:'catAusdruecke',farben:'catFarben',bildung:'catBildung'};
+  return t(map[key])||CATEGORIES[key].name;
+}
+
+function updateModeCards(){
+  const cards=document.querySelectorAll('.mode-card');
+  const modes=[
+    {title:'translate',t:'translate',d:'translateDesc',badge:'fastBadge'},
+    {title:'listen',t:'listen',d:'listenDesc',badge:'fluencyBadge'},
+    {title:'conv',t:'conversation',d:'convDesc'},
+    {title:'conj',t:'conjugation',d:'conjDesc'},
+    {title:'build',t:'sentenceBuild',d:'buildDesc'},
+    {title:'cloze',t:'cloze',d:'clozeDesc'},
+    {title:'learn',t:'flashcards',d:'flashcardsDesc'},
+    {title:'quiz',t:'quiz',d:'quizDesc'},
+    {title:'write',t:'write',d:'writeDesc'},
+    {title:'sprint',t:'sprint',d:'sprintDesc'},
+  ];
+  cards.forEach((card,i)=>{
+    if(modes[i]){
+      card.querySelector('.mode-title').textContent=t(modes[i].t);
+      card.querySelector('.mode-desc').textContent=t(modes[i].d);
+      const badge=card.querySelector('.mode-badge');
+      if(badge&&modes[i].badge)badge.textContent=t(modes[i].badge);
+    }
+  });
 }
 
 // ============================================================
@@ -1655,7 +2027,7 @@ function startMode(mode){
 // ============================================================
 // FLASHCARDS (SRS)
 // ============================================================
-function startLearn(){showScreen('learn');document.getElementById('learn-title').textContent=selectedCategory?CATEGORIES[selectedCategory].name:'Karteikarten';showFlashcard()}
+function startLearn(){showScreen('learn');document.getElementById('learn-title').textContent=selectedCategory?getCatName(selectedCategory):t('flashcards');showFlashcard()}
 
 function showFlashcard(){
   if(sessionIdx>=sessionWords.length){showResults();return}
@@ -1664,12 +2036,18 @@ function showFlashcard(){
   document.getElementById('learn-progress').style.width=(sessionIdx/sessionWords.length*100)+'%';
   document.getElementById('flashcard').classList.remove('flipped');
   document.getElementById('rating-btns').style.display='none';
-  document.getElementById('fc-front-lang').textContent=d2e?'DEUTSCH':'ESPANOL';
-  document.getElementById('fc-front-word').textContent=d2e?w.de:w.es;
+  document.getElementById('fc-front-lang').textContent=d2e?t('frontLang'):'ESPANOL';
+  document.getElementById('fc-front-word').textContent=d2e?w[LANG]:w.es;
   document.getElementById('fc-front-example').textContent='';
-  document.getElementById('fc-back-lang').textContent=d2e?'ESPANOL':'DEUTSCH';
-  document.getElementById('fc-back-word').textContent=d2e?w.es:w.de;
+  document.getElementById('fc-back-lang').textContent=d2e?'ESPANOL':t('frontLang');
+  document.getElementById('fc-back-word').textContent=d2e?w.es:w[LANG];
   document.getElementById('fc-back-example').textContent=w.ex;
+  document.getElementById('fc-hint').textContent=t('flipHint');
+  // Update rating button labels
+  document.querySelector('.rating-btn.again').innerHTML=t('ratingAgain')+'<span class="rating-interval" id="ri-0"></span>';
+  document.querySelector('.rating-btn.hard').innerHTML=t('ratingHard')+'<span class="rating-interval" id="ri-1"></span>';
+  document.querySelector('.rating-btn.ok').innerHTML=t('ratingOk')+'<span class="rating-interval" id="ri-2"></span>';
+  document.querySelector('.rating-btn.easy').innerHTML=t('ratingEasy')+'<span class="rating-interval" id="ri-3"></span>';
   const srs=getWordSRS(w.idx);
   const intervals=[1,Math.max(1,Math.round(srs.interval*0.5)),Math.round(Math.max(1,srs.interval)*srs.ease),Math.round(Math.max(1,srs.interval)*srs.ease*1.3)];
   document.getElementById('ri-0').textContent=getIntervalText(intervals[0]);
@@ -1699,12 +2077,12 @@ function showQuizQ(){
   const w=sessionWords[sessionIdx];const d2e=Math.random()>.5;
   document.getElementById('quiz-counter').textContent=`${sessionIdx+1}/${sessionWords.length}`;
   document.getElementById('quiz-progress').style.width=(sessionIdx/sessionWords.length*100)+'%';
-  document.getElementById('quiz-direction').textContent=d2e?'Deutsch → Spanisch':'Spanisch → Deutsch';
-  document.getElementById('quiz-word').textContent=d2e?w.de:w.es;
+  document.getElementById('quiz-direction').textContent=d2e?t('d2e'):t('e2d');
+  document.getElementById('quiz-word').textContent=d2e?w[LANG]:w.es;
   document.getElementById('quiz-ctx').textContent=w.ex;
-  const correct=d2e?w.es:w.de;let opts=[correct];
+  const correct=d2e?w.es:w[LANG];let opts=[correct];
   const pool=WORDS.filter(x=>x!==WORDS[w.idx]);
-  shuffle(pool).forEach(p=>{if(opts.length<4){const o=d2e?p.es:p.de;if(!opts.includes(o))opts.push(o)}});
+  shuffle(pool).forEach(p=>{if(opts.length<4){const o=d2e?p.es:p[LANG];if(!opts.includes(o))opts.push(o)}});
   opts=shuffle(opts);
   document.getElementById('quiz-options').innerHTML=opts.map(o=>`<button class="quiz-option" onclick="quizPick(this,'${o.replace(/'/g,"\\'")}','${correct.replace(/'/g,"\\'")}')">${o}</button>`).join('');
 }
@@ -1726,10 +2104,11 @@ function showWriteQ(){
   const w=sessionWords[sessionIdx];const d2e=Math.random()>.4;
   document.getElementById('write-counter').textContent=`${sessionIdx+1}/${sessionWords.length}`;
   document.getElementById('write-progress').style.width=(sessionIdx/sessionWords.length*100)+'%';
-  document.getElementById('write-direction').textContent=d2e?'Deutsch → Spanisch':'Spanisch → Deutsch';
-  document.getElementById('write-word').textContent=d2e?w.de:w.es;
+  document.getElementById('write-direction').textContent=d2e?t('d2e'):t('e2d');
+  document.getElementById('write-word').textContent=d2e?w[LANG]:w.es;
   const inp=document.getElementById('write-input');inp.value='';inp.className='write-input';inp.disabled=false;
-  inp.dataset.correct=d2e?w.es:w.de;
+  inp.dataset.correct=d2e?w.es:w[LANG];
+  inp.placeholder=t('typePlaceholder');
   document.getElementById('write-submit').disabled=false;
   document.getElementById('write-feedback').innerHTML='';
   setTimeout(()=>inp.focus(),100);
@@ -1743,10 +2122,10 @@ function checkWriteAnswer(){
   if(norm(answer)===norm(correct)){
     inp.className='write-input correct';sessionCorrect++;state.totalCorrect++;addXP(15);sessionXP+=15;
     rateSRS(sessionWords[sessionIdx].idx,2);state.dailyDone++;speak(sessionWords[sessionIdx].es);
-    document.getElementById('write-feedback').innerHTML='<div class="write-answer ok">Richtig! &#127881;</div>';
+    document.getElementById('write-feedback').innerHTML=`<div class="write-answer ok">${t('correct')}! &#127881;</div>`;
   }else{
     inp.className='write-input wrong';sessionWrong++;rateSRS(sessionWords[sessionIdx].idx,0);
-    document.getElementById('write-feedback').innerHTML=`<div class="write-answer nok">Richtig: <strong>${correct}</strong></div>`;
+    document.getElementById('write-feedback').innerHTML=`<div class="write-answer nok">${t('correctAnswer')} <strong>${correct}</strong></div>`;
   }
   sessionIdx++;saveState();checkAchievements();setTimeout(showWriteQ,1800);
 }
@@ -1762,7 +2141,7 @@ function startSprint(){
 }
 function showSprintWord(){
   const w=WORDS[Math.floor(Math.random()*WORDS.length)];sprintCorrectMatch=Math.random()>.35;
-  document.getElementById('sprint-de').textContent=w.de;
+  document.getElementById('sprint-de').textContent=w[LANG];
   document.getElementById('sprint-es').textContent=sprintCorrectMatch?w.es:WORDS[Math.floor(Math.random()*WORDS.length)].es;
   document.getElementById('sprint-no').className='sprint-btn no';document.getElementById('sprint-yes').className='sprint-btn yes';
 }
@@ -1785,7 +2164,7 @@ function startConversation(){
   showScreen('conv');
   convDialogue=DIALOGUES[Math.floor(Math.random()*DIALOGUES.length)];
   convStep=0;convTotalCorrect=0;convTotalWrong=0;
-  document.getElementById('conv-title').textContent=convDialogue.title;
+  document.getElementById('conv-title').textContent=LANG==='en'?(convDialogue.titleEn||convDialogue.title):convDialogue.title;
   renderConvStep();
 }
 
@@ -1803,15 +2182,18 @@ function renderConvStep(){
   document.getElementById('conv-progress').style.width=((convStep)/convDialogue.steps.length*100)+'%';
 
   const correctOpt=s.options.find(o=>o.correct);
-  let html=`<div class="conv-scene-title">${convDialogue.icon} ${convDialogue.title}</div>`;
+  const npcTranslation=LANG==='en'?(s.npcEn||s.npcDe):s.npcDe;
+  const prompt=LANG==='en'?(s.promptEn||s.prompt):s.prompt;
+  const dlgTitle=LANG==='en'?(convDialogue.titleEn||convDialogue.title):convDialogue.title;
+  let html=`<div class="conv-scene-title">${convDialogue.icon} ${dlgTitle}</div>`;
   html+=`<div class="conv-messages">`;
-  html+=`<div class="conv-msg other"><div class="conv-speaker">${s.npc}</div>${s.npcEs}<div class="conv-translation">${s.npcDe}</div></div>`;
+  html+=`<div class="conv-msg other"><div class="conv-speaker">${s.npc}</div>${s.npcEs}<div class="conv-translation">${npcTranslation}</div></div>`;
   html+=`</div>`;
-  html+=`<div class="conv-prompt">${s.prompt}</div>`;
+  html+=`<div class="conv-prompt">${prompt}</div>`;
   // Free typing input instead of multiple choice
-  html+=`<input type="text" class="conv-type-input" id="conv-input" placeholder="Deine Antwort auf Spanisch..." autocomplete="off" autocapitalize="off">`;
-  html+=`<button class="conv-type-submit" onclick="convSubmitTyped()">Antworten</button>`;
-  html+=`<div class="conv-type-hint" id="conv-hint-btn" onclick="convShowHint()">&#128161; Hinweis zeigen</div>`;
+  html+=`<input type="text" class="conv-type-input" id="conv-input" placeholder="${t('convPlaceholder')}" autocomplete="off" autocapitalize="off">`;
+  html+=`<button class="conv-type-submit" onclick="convSubmitTyped()">${t('convAnswer')}</button>`;
+  html+=`<div class="conv-type-hint" id="conv-hint-btn" onclick="convShowHint()">&#128161; ${t('convHintShow')}</div>`;
   html+=`<div id="conv-type-result"></div>`;
   document.getElementById('conv-scene').innerHTML=html;
 
@@ -1832,7 +2214,7 @@ function convShowHint(){
   // Show first 3 words as hint
   const words=correctOpt.es.split(' ');
   const hint=words.slice(0,Math.ceil(words.length/2)).join(' ')+'...';
-  document.getElementById('conv-hint-btn').textContent=`Hinweis: "${hint}"`;
+  document.getElementById('conv-hint-btn').textContent=`${t('convHint')} "${hint}"`;
   document.getElementById('conv-hint-btn').style.color='var(--amber)';
 }
 
@@ -1864,21 +2246,21 @@ function convSubmitTyped(){
   const resultDiv=document.getElementById('conv-type-result');
   if(isExact){
     inp.classList.add('correct');convTotalCorrect++;speak(correctEs);
-    resultDiv.innerHTML=`<div class="conv-result ok">Perfekt! &#127881;</div>`;
+    resultDiv.innerHTML=`<div class="conv-result ok">${t('perfectMsg')} &#127881;</div>`;
     // Show as user message
     const msgs=document.querySelector('.conv-messages');
     const userMsg=document.createElement('div');userMsg.className='conv-msg user';userMsg.textContent=correctEs;
     msgs.appendChild(userMsg);
   }else if(isFuzzy){
     inp.classList.add('correct');convTotalCorrect++;speak(correctEs);
-    resultDiv.innerHTML=`<div class="conv-result ok">Fast perfekt! &#128077;<strong>Ideal: ${correctEs}</strong></div>`;
+    resultDiv.innerHTML=`<div class="conv-result ok">${t('almostMsg')} &#128077;<strong>${t('idealMsg')} ${correctEs}</strong></div>`;
     const msgs=document.querySelector('.conv-messages');
     const userMsg=document.createElement('div');userMsg.className='conv-msg user';userMsg.textContent=answer;
     msgs.appendChild(userMsg);
   }else{
     inp.classList.add('wrong');convTotalWrong++;
     speak(correctEs);
-    resultDiv.innerHTML=`<div class="conv-result nok">Richtig waere:<strong>${correctEs}</strong></div>`;
+    resultDiv.innerHTML=`<div class="conv-result nok">${t('correctWouldBe')}<strong>${correctEs}</strong></div>`;
     // Add to mistake bank
     addToMistakeBank(correctEs,answer);
   }
@@ -1905,14 +2287,14 @@ function startCloze(){
     const after=sentence.slice(idx+blankWord.length);
     // Generate distractors
     const distractors=shuffle(WORDS.filter(x=>x!==w)).slice(0,3).map(x=>x.es.split(' ')[0]);
-    return{sentence,before,after,blank:blankWord,hint:w.de,distractors:[...distractors,blankWord],wordIdx:WORDS.indexOf(w)};
+    return{sentence,before,after,blank:blankWord,hint:w[LANG],distractors:[...distractors,blankWord],wordIdx:WORDS.indexOf(w)};
   }).filter(Boolean);
   if(clozeItems.length<5){
     // Fallback: simpler generation
     clozeItems=shuffle(WORDS).slice(0,15).map(w=>{
       const blank=w.es.split(' ')[0];
       const distractors=shuffle(WORDS.filter(x=>x!==w)).slice(0,3).map(x=>x.es.split(' ')[0]);
-      return{sentence:w.ex,before:w.ex.split(blank)[0]||'',after:w.ex.split(blank).slice(1).join(blank)||'',blank,hint:w.de,distractors:shuffle([...distractors,blank]),wordIdx:WORDS.indexOf(w)};
+      return{sentence:w.ex,before:w.ex.split(blank)[0]||'',after:w.ex.split(blank).slice(1).join(blank)||'',blank,hint:w[LANG],distractors:shuffle([...distractors,blank]),wordIdx:WORDS.indexOf(w)};
     });
   }
   clozeIdx=0;sessionCorrect=0;sessionWrong=0;sessionXP=0;renderCloze();
@@ -1924,7 +2306,7 @@ function renderCloze(){
   document.getElementById('cloze-counter').textContent=`${clozeIdx+1}/${clozeItems.length}`;
   document.getElementById('cloze-progress').style.width=(clozeIdx/clozeItems.length*100)+'%';
   document.getElementById('cloze-sentence').innerHTML=`${c.before}<span class="cloze-blank" id="cloze-blank">___</span>${c.after}`;
-  document.getElementById('cloze-hint').textContent=`Hinweis: ${c.hint}`;
+  document.getElementById('cloze-hint').textContent=`${t('clozeHintLabel')} ${c.hint}`;
   document.getElementById('cloze-options').innerHTML=shuffle(c.distractors).map(d=>
     `<button class="cloze-opt" onclick="clozePick(this,'${d.replace(/'/g,"\\'")}','${c.blank.replace(/'/g,"\\'")}')">${d}</button>`
   ).join('');
@@ -1965,8 +2347,8 @@ function renderBuild(){
   const s=buildItems[buildIdx];buildSlotWords=[];
   document.getElementById('build-counter').textContent=`${buildIdx+1}/${buildItems.length}`;
   document.getElementById('build-progress').style.width=(buildIdx/buildItems.length*100)+'%';
-  document.getElementById('sb-target').innerHTML=`<strong>${s.de}</strong>`;
-  document.getElementById('sb-slots').innerHTML='<span style="color:var(--text3);font-size:13px">Tippe die Woerter in der richtigen Reihenfolge</span>';
+  document.getElementById('sb-target').innerHTML=`<strong>${s[LANG]||s.de}</strong>`;
+  document.getElementById('sb-slots').innerHTML=`<span style="color:var(--text3);font-size:13px">${t('buildInstruction')}</span>`;
   document.getElementById('sb-slots').className='sb-slots';
   const allWords=shuffle([...s.es,...s.extra]);
   document.getElementById('sb-bank').innerHTML=allWords.map((w,i)=>
@@ -1988,7 +2370,7 @@ function toggleBuildWord(btn){
   // Render slots
   const slots=document.getElementById('sb-slots');
   if(buildSlotWords.length===0){
-    slots.innerHTML='<span style="color:var(--text3);font-size:13px">Tippe die Woerter in der richtigen Reihenfolge</span>';
+    slots.innerHTML=`<span style="color:var(--text3);font-size:13px">${t('buildInstruction')}</span>`;
   }else{
     slots.innerHTML=buildSlotWords.map(s=>`<span class="sb-word in-slot" onclick="removeBuildWord('${s.idx}')">${s.word}</span>`).join('');
   }
@@ -1998,7 +2380,7 @@ function removeBuildWord(idx){
   buildSlotWords=buildSlotWords.filter(x=>x.idx!==idx);
   document.querySelectorAll('.sb-bank .sb-word').forEach(b=>{if(b.dataset.idx===idx)b.classList.remove('in-slot')});
   const slots=document.getElementById('sb-slots');
-  if(buildSlotWords.length===0)slots.innerHTML='<span style="color:var(--text3);font-size:13px">Tippe die Woerter</span>';
+  if(buildSlotWords.length===0)slots.innerHTML=`<span style="color:var(--text3);font-size:13px">${t('buildTapWords')}</span>`;
   else slots.innerHTML=buildSlotWords.map(s=>`<span class="sb-word in-slot" onclick="removeBuildWord('${s.idx}')">${s.word}</span>`).join('');
 }
 
@@ -2013,11 +2395,11 @@ function checkSentence(){
     document.getElementById('sb-slots').classList.add('correct-slots');
     sessionCorrect++;state.totalCorrect++;addXP(20);sessionXP+=20;state.dailyDone++;
     speak(correct);
-    document.getElementById('sb-feedback').innerHTML=`<div class="write-answer ok">Perfekt! &#127881;</div>`;
+    document.getElementById('sb-feedback').innerHTML=`<div class="write-answer ok">${t('perfectMsg')} &#127881;</div>`;
   }else{
     document.getElementById('sb-slots').classList.add('wrong-slots');
     sessionWrong++;
-    document.getElementById('sb-feedback').innerHTML=`<div class="write-answer nok">Richtig: <strong>${correct}</strong></div>`;
+    document.getElementById('sb-feedback').innerHTML=`<div class="write-answer nok">${t('correctAnswer')} <strong>${correct}</strong></div>`;
   }
   buildIdx++;saveState();checkAchievements();setTimeout(renderBuild,2000);
 }
@@ -2045,13 +2427,13 @@ function renderConj(){
   document.getElementById('conj-counter').textContent=`${conjIdx+1}/${conjVerbs.length}`;
   document.getElementById('conj-progress').style.width=(conjIdx/conjVerbs.length*100)+'%';
   document.getElementById('conj-word').textContent=v.inf;
-  document.getElementById('conj-de').textContent=v.de;
-  document.getElementById('conj-tense').textContent=v.tense||'Presente (Gegenwart)';
+  document.getElementById('conj-de').textContent=v[LANG]||v.de;
+  document.getElementById('conj-tense').textContent=v.tense||t('conjPresente');
   document.getElementById('conj-grid').innerHTML=PRONOUNS.map((p,i)=>
     `<div class="conj-row"><div class="conj-pronoun">${p}</div><input class="conj-input" data-idx="${i}" placeholder="..." autocomplete="off" autocapitalize="off"></div>`
   ).join('');
   document.getElementById('conj-check').disabled=false;
-  document.getElementById('conj-check').textContent='Pruefen';
+  document.getElementById('conj-check').textContent=t('check');
   document.getElementById('conj-feedback').innerHTML='';
   // Focus first input
   setTimeout(()=>{const fi=document.querySelector('.conj-input');if(fi)fi.focus()},100);
@@ -2079,9 +2461,9 @@ function checkConjugation(){
   state.totalAnswered+=6;state.totalCorrect+=correct;
   sessionCorrect+=correct;sessionWrong+=(6-correct);
   const xp=correct*5;addXP(xp);sessionXP+=xp;
-  if(allCorrect){state.dailyDone+=3;document.getElementById('conj-feedback').innerHTML='<div class="write-answer ok">Alle richtig! &#127881;</div>';speak(`Yo ${v.forms[0]}, tú ${v.forms[1]}`)}
-  else document.getElementById('conj-feedback').innerHTML='<div class="write-answer nok">Schau dir die Formen nochmal an</div>';
-  document.getElementById('conj-check').textContent='Weiter';
+  if(allCorrect){state.dailyDone+=3;document.getElementById('conj-feedback').innerHTML=`<div class="write-answer ok">${t('allCorrect')} &#127881;</div>`;speak(`Yo ${v.forms[0]}, tú ${v.forms[1]}`)}
+  else document.getElementById('conj-feedback').innerHTML=`<div class="write-answer nok">${t('reviewForms')}</div>`;
+  document.getElementById('conj-check').textContent=t('next');
   document.getElementById('conj-check').disabled=false;
   document.getElementById('conj-check').onclick=()=>{conjIdx++;document.getElementById('conj-check').onclick=checkConjugation;renderConj()};
   saveState();checkAchievements();
@@ -2095,11 +2477,17 @@ function showResults(){
   const total=sessionCorrect+sessionWrong;const acc=total>0?Math.round(sessionCorrect/total*100):0;
   recordActivity();saveState();checkAchievements();
   const icons=['&#128546;','&#128528;','&#128578;','&#128513;','&#129321;'];
-  const titles=['Weiter ueben!','Ganz okay!','Gut gemacht!','Super!','Perfekt!'];
+  const titles=[t('resultsKeepGoing'),t('resultsOkay'),t('resultsGood'),t('resultsGreat'),t('resultsPerfect')];
   const tier=acc>=95?4:acc>=80?3:acc>=60?2:acc>=40?1:0;
   document.getElementById('results-icon').innerHTML=icons[tier];
   document.getElementById('results-title').textContent=titles[tier];
-  document.getElementById('results-subtitle').textContent=currentMode==='sprint'?`${sprintScore} Punkte!`:`${sessionCorrect} von ${total} richtig`;
+  document.getElementById('results-subtitle').textContent=currentMode==='sprint'?`${sprintScore} ${t('resultsPoints')}`:`${sessionCorrect} ${t('resultsOf')} ${total} ${t('resultsCorrectLabel')}`;
+  // Update result stat labels
+  document.getElementById('res-correct').nextElementSibling.textContent=t('resultsCorrect');
+  document.getElementById('res-wrong').nextElementSibling.textContent=t('resultsWrong');
+  document.getElementById('res-accuracy').nextElementSibling.textContent=t('resultsAccuracy');
+  document.getElementById('results-again').textContent=t('again');
+  document.querySelector('#screen-results .btn-secondary').textContent=t('back');
   document.getElementById('results-xp').innerHTML=`+${sessionXP} XP &#9733;`;
   document.getElementById('res-correct').textContent=sessionCorrect;
   document.getElementById('res-wrong').textContent=sessionWrong;
@@ -2113,9 +2501,12 @@ function showResults(){
 // ============================================================
 let wordFilter='all';
 function renderWords(){
+  // Update header
+  document.querySelector('#screen-words .logo').innerHTML=t('wordListTitle')+'<span>.</span>';
+  document.getElementById('word-search').placeholder=t('searchPlaceholder');
   const tabs=document.getElementById('filter-tabs');
-  tabs.innerHTML=`<button class="filter-tab ${wordFilter==='all'?'active':''}" onclick="wordFilter='all';renderWords()">Alle</button>`;
-  for(const[k,c] of Object.entries(CATEGORIES))tabs.innerHTML+=`<button class="filter-tab ${wordFilter===k?'active':''}" onclick="wordFilter='${k}';renderWords()">${c.icon} ${c.name}</button>`;
+  tabs.innerHTML=`<button class="filter-tab ${wordFilter==='all'?'active':''}" onclick="wordFilter='all';renderWords()">${t('all')}</button>`;
+  for(const[k,c] of Object.entries(CATEGORIES))tabs.innerHTML+=`<button class="filter-tab ${wordFilter===k?'active':''}" onclick="wordFilter='${k}';renderWords()">${c.icon} ${getCatName(k)}</button>`;
   filterWords();
 }
 function filterWords(){
@@ -2123,14 +2514,15 @@ function filterWords(){
   const list=document.getElementById('word-list');list.innerHTML='';let count=0;
   WORDS.forEach((w,i)=>{
     if(wordFilter!=='all'&&w.cat!==wordFilter)return;
-    if(q&&!w.de.toLowerCase().includes(q)&&!w.es.toLowerCase().includes(q))return;
+    if(q&&!w[LANG].toLowerCase().includes(q)&&!w.es.toLowerCase().includes(q))return;
     count++;if(count>100)return;
     const lvl=getWordLevel(i);
     const item=document.createElement('div');item.className='word-item';
-    item.innerHTML=`<div class="word-mastery m${lvl}"></div><div class="word-de">${w.de}</div><div class="word-es">${w.es}</div><button class="word-speak" onclick="event.stopPropagation();speak('${w.es.replace(/'/g,"\\'")}')">&#128264;</button>`;
+    item.innerHTML=`<div class="word-mastery m${lvl}"></div><div class="word-de">${w[LANG]}</div><div class="word-es">${w.es}</div><button class="word-speak" onclick="event.stopPropagation();speak('${w.es.replace(/'/g,"\\'")}')">&#128264;</button>`;
     list.appendChild(item);
   });
   document.getElementById('words-total').textContent=count;
+  document.querySelector('#screen-words .header div:last-child').innerHTML=`<span id="words-total">${count}</span> ${t('words')}`;
 }
 
 // ============================================================
@@ -2138,6 +2530,8 @@ function filterWords(){
 // ============================================================
 function renderProfile(){
   const s=getStats();
+  document.querySelector('.profile-avatar').textContent=t('profileAvatar');
+  document.querySelector('#screen-profile h2').textContent=t('profileName');
   document.getElementById('profile-level').textContent='Level '+state.level;
   document.getElementById('profile-xp-fill').style.width=(state.xp%100)+'%';
   document.getElementById('profile-xp-text').textContent=(state.xp%100)+' / 100 XP';
@@ -2145,19 +2539,30 @@ function renderProfile(){
   document.getElementById('p-sessions').textContent=state.sessions;
   document.getElementById('p-total-xp').textContent=state.xp;
   document.getElementById('p-convs').textContent=s.convsCompleted;
+  // Update stat labels
+  const pLabels=document.querySelectorAll('#screen-profile .stat-label');
+  const pKeys=['streak','sessions','totalXP','dialogues'];
+  pLabels.forEach((el,i)=>{if(pKeys[i])el.textContent=t(pKeys[i])});
+  // Mastery
+  document.querySelector('.mastery-overview h3').textContent=t('vocabulary');
   const bars=document.getElementById('mastery-bars');
   const newCount=WORDS.length-Object.keys(state.wordProgress).length;
   const levels=[
-    {name:'Neu',cls:'new',count:newCount},{name:'Lernen',cls:'learning',count:Object.values(state.wordProgress).filter(p=>p.level===1).length},
-    {name:'Bekannt',cls:'familiar',count:Object.values(state.wordProgress).filter(p=>p.level===2).length},
-    {name:'Sicher',cls:'known',count:Object.values(state.wordProgress).filter(p=>p.level===3).length},
-    {name:'Gemeistert',cls:'mastered',count:Object.values(state.wordProgress).filter(p=>p.level>=4).length},
+    {name:t('masteryNew'),cls:'new',count:newCount},{name:t('masteryLearning'),cls:'learning',count:Object.values(state.wordProgress).filter(p=>p.level===1).length},
+    {name:t('masteryFamiliar'),cls:'familiar',count:Object.values(state.wordProgress).filter(p=>p.level===2).length},
+    {name:t('masteryKnown'),cls:'known',count:Object.values(state.wordProgress).filter(p=>p.level===3).length},
+    {name:t('masteryMastered'),cls:'mastered',count:Object.values(state.wordProgress).filter(p=>p.level>=4).length},
   ];
   bars.innerHTML=levels.map(l=>`<div class="mastery-row"><div class="mastery-label">${l.name}</div><div class="mastery-bar"><div class="mastery-fill ${l.cls}" style="width:${l.count/WORDS.length*100}%"></div></div><div class="mastery-count">${l.count}</div></div>`).join('');
+  // Achievements
+  document.querySelector('.achievements h3').textContent=t('achievements');
   document.getElementById('achievements').innerHTML=ACHIEVEMENT_DEFS.map(a=>{
     const u=state.achievements.includes(a.id);
     return`<div class="achievement ${u?'unlocked':'locked'}"><div class="achievement-icon">${a.icon}</div><div class="achievement-name">${a.name}</div></div>`;
   }).join('');
+  // Reset button
+  document.querySelector('#screen-profile .btn-secondary').textContent=t('resetBtn');
+  document.querySelector('#screen-profile .btn-secondary').onclick=function(){if(confirm(t('resetConfirm'))){localStorage.removeItem(getStorageKey());location.reload()}};
 }
 
 // ============================================================
@@ -2165,64 +2570,64 @@ function renderProfile(){
 // THIS is the core fluency builder: active production without help
 // ============================================================
 const TRANSLATIONS=[
-{de:"Ich lebe in Barcelona.",accept:["vivo en barcelona","yo vivo en barcelona"]},
-{de:"Wo ist die naechste Apotheke?",accept:["¿dónde está la farmacia más cercana?","dónde está la farmacia más cercana","¿dónde hay una farmacia cerca?","dónde hay una farmacia cerca"]},
-{de:"Ich moechte einen Kaffee mit Milch.",accept:["quiero un café con leche","me gustaría un café con leche","yo quiero un café con leche"]},
-{de:"Wie viel kostet das?",accept:["¿cuánto cuesta?","cuánto cuesta","¿cuánto cuesta esto?","cuánto cuesta esto"]},
-{de:"Ich bin aus Deutschland.",accept:["soy de alemania","yo soy de alemania"]},
-{de:"Kannst du mir helfen?",accept:["¿puedes ayudarme?","puedes ayudarme","¿me puedes ayudar?","me puedes ayudar"]},
-{de:"Ich spreche ein wenig Spanisch.",accept:["hablo un poco de español","yo hablo un poco de español","hablo poco español"]},
-{de:"Wir gehen morgen an den Strand.",accept:["mañana vamos a la playa","vamos a la playa mañana"]},
-{de:"Die Rechnung bitte.",accept:["la cuenta por favor","la cuenta, por favor"]},
-{de:"Ich verstehe nicht.",accept:["no entiendo","yo no entiendo","no lo entiendo"]},
-{de:"Wo ist die Toilette?",accept:["¿dónde está el baño?","dónde está el baño"]},
-{de:"Ich habe zwei Brueder.",accept:["tengo dos hermanos","yo tengo dos hermanos"]},
-{de:"Er arbeitet im Buero.",accept:["él trabaja en la oficina","trabaja en la oficina"]},
-{de:"Mir gefaellt Barcelona sehr.",accept:["me gusta mucho barcelona","me encanta barcelona","barcelona me gusta mucho"]},
-{de:"Ich muss morgen frueh aufstehen.",accept:["tengo que levantarme temprano mañana","mañana tengo que levantarme temprano","debo levantarme temprano mañana"]},
-{de:"Koennen Sie das bitte wiederholen?",accept:["¿puede repetir por favor?","puede repetir por favor","¿puede repetir, por favor?","¿puede repetirlo?"]},
-{de:"Ich bin muede.",accept:["estoy cansado","yo estoy cansado"]},
-{de:"Wir sehen uns morgen.",accept:["nos vemos mañana","hasta mañana","nos vemos mañana"]},
-{de:"Das Essen ist sehr lecker.",accept:["la comida está muy rica","la comida está muy buena","la comida es muy rica"]},
-{de:"Ich brauche ein Taxi.",accept:["necesito un taxi","yo necesito un taxi"]},
-{de:"Entschuldigung, ich bin verloren.",accept:["perdón, estoy perdido","perdone, estoy perdido","disculpe, estoy perdido"]},
-{de:"Meine Familie lebt in Deutschland.",accept:["mi familia vive en alemania"]},
-{de:"Ich arbeite im Marketing.",accept:["trabajo en marketing","yo trabajo en marketing","trabajo en el marketing"]},
-{de:"Hast du Zeit?",accept:["¿tienes tiempo?","tienes tiempo"]},
-{de:"Ich moechte bezahlen.",accept:["quiero pagar","me gustaría pagar","quisiera pagar"]},
-{de:"Es ist sehr heiss heute.",accept:["hace mucho calor hoy","hoy hace mucho calor"]},
-{de:"Sprechen Sie Englisch?",accept:["¿habla inglés?","habla inglés","¿habla usted inglés?","¿hablas inglés?"]},
-{de:"Ich kenne Barcelona gut.",accept:["conozco barcelona bien","conozco bien barcelona","yo conozco bien barcelona"]},
-{de:"Wann faehrt der naechste Zug?",accept:["¿cuándo sale el próximo tren?","cuándo sale el próximo tren","¿a qué hora sale el próximo tren?"]},
-{de:"Ich habe Hunger.",accept:["tengo hambre","yo tengo hambre"]},
-{de:"Gestern war ich am Strand.",accept:["ayer estuve en la playa","ayer fui a la playa"]},
-{de:"Was machst du beruflich?",accept:["¿a qué te dedicas?","a qué te dedicas","¿en qué trabajas?","en qué trabajas"]},
-{de:"Mir gefaellt die spanische Kultur.",accept:["me gusta la cultura española","me encanta la cultura española"]},
-{de:"Ich lerne seit drei Monaten Spanisch.",accept:["aprendo español desde hace tres meses","estudio español desde hace tres meses","llevo tres meses aprendiendo español"]},
-{de:"Koennen wir uns morgen treffen?",accept:["¿podemos vernos mañana?","podemos vernos mañana","¿podemos quedar mañana?","podemos quedar mañana"]},
-{de:"Die Leute hier sind sehr nett.",accept:["la gente aquí es muy simpática","la gente aquí es muy amable","la gente de aquí es muy simpática"]},
-{de:"Ich suche ein gutes Restaurant.",accept:["busco un buen restaurante","estoy buscando un buen restaurante"]},
-{de:"Es tut mir leid, ich bin spaet.",accept:["lo siento, llego tarde","perdón, llego tarde","lo siento, he llegado tarde"]},
-{de:"Ich wohne in einer Wohnung.",accept:["vivo en un piso","yo vivo en un piso","vivo en un apartamento"]},
-{de:"Wie komme ich zum Flughafen?",accept:["¿cómo llego al aeropuerto?","cómo llego al aeropuerto","¿cómo puedo llegar al aeropuerto?"]},
+{de:"Ich lebe in Barcelona.",en:"I live in Barcelona.",accept:["vivo en barcelona","yo vivo en barcelona"]},
+{de:"Wo ist die naechste Apotheke?",en:"Where is the nearest pharmacy?",accept:["¿dónde está la farmacia más cercana?","dónde está la farmacia más cercana","¿dónde hay una farmacia cerca?","dónde hay una farmacia cerca"]},
+{de:"Ich moechte einen Kaffee mit Milch.",en:"I would like a coffee with milk.",accept:["quiero un café con leche","me gustaría un café con leche","yo quiero un café con leche"]},
+{de:"Wie viel kostet das?",en:"How much does this cost?",accept:["¿cuánto cuesta?","cuánto cuesta","¿cuánto cuesta esto?","cuánto cuesta esto"]},
+{de:"Ich bin aus Deutschland.",en:"I am from Germany.",accept:["soy de alemania","yo soy de alemania"]},
+{de:"Kannst du mir helfen?",en:"Can you help me?",accept:["¿puedes ayudarme?","puedes ayudarme","¿me puedes ayudar?","me puedes ayudar"]},
+{de:"Ich spreche ein wenig Spanisch.",en:"I speak a little Spanish.",accept:["hablo un poco de español","yo hablo un poco de español","hablo poco español"]},
+{de:"Wir gehen morgen an den Strand.",en:"We're going to the beach tomorrow.",accept:["mañana vamos a la playa","vamos a la playa mañana"]},
+{de:"Die Rechnung bitte.",en:"The bill, please.",accept:["la cuenta por favor","la cuenta, por favor"]},
+{de:"Ich verstehe nicht.",en:"I don't understand.",accept:["no entiendo","yo no entiendo","no lo entiendo"]},
+{de:"Wo ist die Toilette?",en:"Where is the bathroom?",accept:["¿dónde está el baño?","dónde está el baño"]},
+{de:"Ich habe zwei Brueder.",en:"I have two brothers.",accept:["tengo dos hermanos","yo tengo dos hermanos"]},
+{de:"Er arbeitet im Buero.",en:"He works in the office.",accept:["él trabaja en la oficina","trabaja en la oficina"]},
+{de:"Mir gefaellt Barcelona sehr.",en:"I like Barcelona a lot.",accept:["me gusta mucho barcelona","me encanta barcelona","barcelona me gusta mucho"]},
+{de:"Ich muss morgen frueh aufstehen.",en:"I have to get up early tomorrow.",accept:["tengo que levantarme temprano mañana","mañana tengo que levantarme temprano","debo levantarme temprano mañana"]},
+{de:"Koennen Sie das bitte wiederholen?",en:"Can you repeat that, please?",accept:["¿puede repetir por favor?","puede repetir por favor","¿puede repetir, por favor?","¿puede repetirlo?"]},
+{de:"Ich bin muede.",en:"I am tired.",accept:["estoy cansado","yo estoy cansado"]},
+{de:"Wir sehen uns morgen.",en:"See you tomorrow.",accept:["nos vemos mañana","hasta mañana","nos vemos mañana"]},
+{de:"Das Essen ist sehr lecker.",en:"The food is very tasty.",accept:["la comida está muy rica","la comida está muy buena","la comida es muy rica"]},
+{de:"Ich brauche ein Taxi.",en:"I need a taxi.",accept:["necesito un taxi","yo necesito un taxi"]},
+{de:"Entschuldigung, ich bin verloren.",en:"Excuse me, I'm lost.",accept:["perdón, estoy perdido","perdone, estoy perdido","disculpe, estoy perdido"]},
+{de:"Meine Familie lebt in Deutschland.",en:"My family lives in Germany.",accept:["mi familia vive en alemania"]},
+{de:"Ich arbeite im Marketing.",en:"I work in marketing.",accept:["trabajo en marketing","yo trabajo en marketing","trabajo en el marketing"]},
+{de:"Hast du Zeit?",en:"Do you have time?",accept:["¿tienes tiempo?","tienes tiempo"]},
+{de:"Ich moechte bezahlen.",en:"I would like to pay.",accept:["quiero pagar","me gustaría pagar","quisiera pagar"]},
+{de:"Es ist sehr heiss heute.",en:"It's very hot today.",accept:["hace mucho calor hoy","hoy hace mucho calor"]},
+{de:"Sprechen Sie Englisch?",en:"Do you speak English?",accept:["¿habla inglés?","habla inglés","¿habla usted inglés?","¿hablas inglés?"]},
+{de:"Ich kenne Barcelona gut.",en:"I know Barcelona well.",accept:["conozco barcelona bien","conozco bien barcelona","yo conozco bien barcelona"]},
+{de:"Wann faehrt der naechste Zug?",en:"When does the next train leave?",accept:["¿cuándo sale el próximo tren?","cuándo sale el próximo tren","¿a qué hora sale el próximo tren?"]},
+{de:"Ich habe Hunger.",en:"I'm hungry.",accept:["tengo hambre","yo tengo hambre"]},
+{de:"Gestern war ich am Strand.",en:"Yesterday I was at the beach.",accept:["ayer estuve en la playa","ayer fui a la playa"]},
+{de:"Was machst du beruflich?",en:"What do you do for a living?",accept:["¿a qué te dedicas?","a qué te dedicas","¿en qué trabajas?","en qué trabajas"]},
+{de:"Mir gefaellt die spanische Kultur.",en:"I like the Spanish culture.",accept:["me gusta la cultura española","me encanta la cultura española"]},
+{de:"Ich lerne seit drei Monaten Spanisch.",en:"I've been learning Spanish for three months.",accept:["aprendo español desde hace tres meses","estudio español desde hace tres meses","llevo tres meses aprendiendo español"]},
+{de:"Koennen wir uns morgen treffen?",en:"Can we meet tomorrow?",accept:["¿podemos vernos mañana?","podemos vernos mañana","¿podemos quedar mañana?","podemos quedar mañana"]},
+{de:"Die Leute hier sind sehr nett.",en:"The people here are very nice.",accept:["la gente aquí es muy simpática","la gente aquí es muy amable","la gente de aquí es muy simpática"]},
+{de:"Ich suche ein gutes Restaurant.",en:"I'm looking for a good restaurant.",accept:["busco un buen restaurante","estoy buscando un buen restaurante"]},
+{de:"Es tut mir leid, ich bin spaet.",en:"I'm sorry, I'm late.",accept:["lo siento, llego tarde","perdón, llego tarde","lo siento, he llegado tarde"]},
+{de:"Ich wohne in einer Wohnung.",en:"I live in an apartment.",accept:["vivo en un piso","yo vivo en un piso","vivo en un apartamento"]},
+{de:"Wie komme ich zum Flughafen?",en:"How do I get to the airport?",accept:["¿cómo llego al aeropuerto?","cómo llego al aeropuerto","¿cómo puedo llegar al aeropuerto?"]},
 // Vergangenheit
-{de:"Gestern habe ich Paella gegessen.",accept:["ayer comí paella","ayer he comido paella"]},
-{de:"Wir sind letzte Woche angekommen.",accept:["llegamos la semana pasada","hemos llegado la semana pasada"]},
-{de:"Ich habe drei Jahre in Madrid gelebt.",accept:["viví tres años en madrid","he vivido tres años en madrid"]},
+{de:"Gestern habe ich Paella gegessen.",en:"Yesterday I ate paella.",accept:["ayer comí paella","ayer he comido paella"]},
+{de:"Wir sind letzte Woche angekommen.",en:"We arrived last week.",accept:["llegamos la semana pasada","hemos llegado la semana pasada"]},
+{de:"Ich habe drei Jahre in Madrid gelebt.",en:"I lived in Madrid for three years.",accept:["viví tres años en madrid","he vivido tres años en madrid"]},
 // Zukunft (ir+a+inf)
-{de:"Morgen werde ich zum Strand gehen.",accept:["mañana voy a ir a la playa","mañana iré a la playa"]},
-{de:"Was wirst du am Wochenende machen?",accept:["¿qué vas a hacer el fin de semana?","qué vas a hacer el fin de semana","¿qué harás el fin de semana?"]},
-{de:"Wir werden zusammen essen gehen.",accept:["vamos a ir a comer juntos","vamos a comer juntos","iremos a comer juntos"]},
+{de:"Morgen werde ich zum Strand gehen.",en:"Tomorrow I will go to the beach.",accept:["mañana voy a ir a la playa","mañana iré a la playa"]},
+{de:"Was wirst du am Wochenende machen?",en:"What are you going to do this weekend?",accept:["¿qué vas a hacer el fin de semana?","qué vas a hacer el fin de semana","¿qué harás el fin de semana?"]},
+{de:"Wir werden zusammen essen gehen.",en:"We're going to eat together.",accept:["vamos a ir a comer juntos","vamos a comer juntos","iremos a comer juntos"]},
 // Alltag Barcelona
-{de:"Die U-Bahn ist schneller als der Bus.",accept:["el metro es más rápido que el autobús","el metro es más rápido que el bus"]},
-{de:"Ich gehe jeden Morgen joggen.",accept:["voy a correr todas las mañanas","corro todas las mañanas","salgo a correr cada mañana"]},
-{de:"Mein Nachbar ist sehr freundlich.",accept:["mi vecino es muy amable","mi vecino es muy simpático"]},
-{de:"Ich muss noch einkaufen gehen.",accept:["tengo que ir a comprar todavía","todavía tengo que ir a comprar","aún tengo que ir a comprar"]},
+{de:"Die U-Bahn ist schneller als der Bus.",en:"The subway is faster than the bus.",accept:["el metro es más rápido que el autobús","el metro es más rápido que el bus"]},
+{de:"Ich gehe jeden Morgen joggen.",en:"I go jogging every morning.",accept:["voy a correr todas las mañanas","corro todas las mañanas","salgo a correr cada mañana"]},
+{de:"Mein Nachbar ist sehr freundlich.",en:"My neighbor is very friendly.",accept:["mi vecino es muy amable","mi vecino es muy simpático"]},
+{de:"Ich muss noch einkaufen gehen.",en:"I still need to go shopping.",accept:["tengo que ir a comprar todavía","todavía tengo que ir a comprar","aún tengo que ir a comprar"]},
 // Meinungen und Gefuehle
-{de:"Ich finde das sehr interessant.",accept:["me parece muy interesante","lo encuentro muy interesante","creo que es muy interesante"]},
-{de:"Ich bin froh dich zu sehen.",accept:["me alegro de verte","me alegra verte"]},
-{de:"Das Wetter ist heute wunderschoen.",accept:["el tiempo está muy bonito hoy","hoy hace un tiempo precioso","el clima hoy es muy bonito"]},
-{de:"Koennen Sie langsamer sprechen?",accept:["¿puede hablar más despacio?","puede hablar más despacio","¿puedes hablar más despacio?"]},
+{de:"Ich finde das sehr interessant.",en:"I find that very interesting.",accept:["me parece muy interesante","lo encuentro muy interesante","creo que es muy interesante"]},
+{de:"Ich bin froh dich zu sehen.",en:"I'm happy to see you.",accept:["me alegro de verte","me alegra verte"]},
+{de:"Das Wetter ist heute wunderschoen.",en:"The weather is beautiful today.",accept:["el tiempo está muy bonito hoy","hoy hace un tiempo precioso","el clima hoy es muy bonito"]},
+{de:"Koennen Sie langsamer sprechen?",en:"Can you speak more slowly?",accept:["¿puede hablar más despacio?","puede hablar más despacio","¿puedes hablar más despacio?"]},
 ];
 
 // ============================================================
@@ -2239,13 +2644,14 @@ function startTranslate(){
 
 function renderTranslate(){
   if(trIdx>=trItems.length){showResults();return}
-  const t=trItems[trIdx];
+  const trItem=trItems[trIdx];
   document.getElementById('tr-counter').textContent=`${trIdx+1}/${trItems.length}`;
   document.getElementById('tr-progress').style.width=(trIdx/trItems.length*100)+'%';
-  document.getElementById('tr-sentence').textContent=t.de;
-  document.getElementById('tr-tip').textContent='Schreibe den ganzen Satz auf Spanisch';
+  document.getElementById('tr-sentence').textContent=trItem[LANG]||trItem.de;
+  document.getElementById('tr-tip').textContent=t('trTip');
   const inp=document.getElementById('tr-input');
   inp.value='';inp.className='tr-textarea';inp.disabled=false;
+  inp.placeholder=t('trPlaceholder');
   document.getElementById('tr-submit').disabled=false;
   document.getElementById('tr-feedback').innerHTML='';
   setTimeout(()=>inp.focus(),100);
@@ -2258,7 +2664,7 @@ document.addEventListener('keydown',e=>{
 });
 
 function checkTranslation(){
-  const t=trItems[trIdx];
+  const trItem=trItems[trIdx];
   const inp=document.getElementById('tr-input');
   const answer=inp.value.trim();
   if(!answer)return;
@@ -2268,13 +2674,13 @@ function checkTranslation(){
 
   const n=s=>s.toLowerCase().replace(/[¿¡!?.,;:'"()…\-]/g,'').replace(/\s+/g,' ').trim();
   const userNorm=n(answer);
-  const isExact=t.accept.some(a=>n(a)===userNorm);
+  const isExact=trItem.accept.some(a=>n(a)===userNorm);
 
   // Fuzzy: allow if >80% of words match any accepted answer
   let isFuzzy=false;
   if(!isExact){
     const userWords=userNorm.split(' ');
-    for(const accepted of t.accept){
+    for(const accepted of trItem.accept){
       const accWords=n(accepted).split(' ');
       const matches=userWords.filter(w=>accWords.includes(w)).length;
       const ratio=matches/Math.max(accWords.length,userWords.length);
@@ -2282,25 +2688,25 @@ function checkTranslation(){
     }
   }
 
-  const bestAnswer=t.accept[0];
+  const bestAnswer=trItem.accept[0];
   if(isExact){
     inp.className='tr-textarea correct';
     sessionCorrect++;state.totalCorrect++;
     const xp=25;sessionXP+=xp;addXP(xp);state.dailyDone++;
     speak(answer);
-    document.getElementById('tr-feedback').innerHTML=`<div class="tr-comparison ok"><div class="tr-correct">Perfekt! &#127881;</div></div>`;
+    document.getElementById('tr-feedback').innerHTML=`<div class="tr-comparison ok"><div class="tr-correct">${t('perfectMsg')} &#127881;</div></div>`;
   }else if(isFuzzy){
     inp.className='tr-textarea correct';
     sessionCorrect++;state.totalCorrect++;
     const xp=18;sessionXP+=xp;addXP(xp);state.dailyDone++;
     speak(bestAnswer);
-    document.getElementById('tr-feedback').innerHTML=`<div class="tr-comparison ok"><div class="tr-yours">Deine Antwort: ${answer}</div><div class="tr-correct">Fast perfekt! Ideal: ${bestAnswer}</div><div class="tr-accept">Deine Version war verstaendlich &#128077;</div></div>`;
+    document.getElementById('tr-feedback').innerHTML=`<div class="tr-comparison ok"><div class="tr-yours">${t('yourAnswer')} ${answer}</div><div class="tr-correct">${t('almostMsg')} ${t('idealMsg')} ${bestAnswer}</div><div class="tr-accept">${t('understandable')} &#128077;</div></div>`;
   }else{
     inp.className='tr-textarea wrong';
     sessionWrong++;
     speak(bestAnswer);
     addToMistakeBank(bestAnswer,answer);
-    document.getElementById('tr-feedback').innerHTML=`<div class="tr-comparison nok"><div class="tr-yours">Deine Antwort: ${answer}</div><div class="tr-correct">Richtig: ${bestAnswer}</div>${t.accept.length>1?`<div class="tr-accept">Auch akzeptiert: ${t.accept.slice(1,3).join(' / ')}</div>`:''}</div>`;
+    document.getElementById('tr-feedback').innerHTML=`<div class="tr-comparison nok"><div class="tr-yours">${t('yourAnswer')} ${answer}</div><div class="tr-correct">${t('correctAnswer')} ${bestAnswer}</div>${trItem.accept.length>1?`<div class="tr-accept">${t('alsoAccepted')} ${trItem.accept.slice(1,3).join(' / ')}</div>`:''}</div>`;
   }
   trIdx++;saveState();checkAchievements();
   setTimeout(renderTranslate,2500);
@@ -2326,7 +2732,8 @@ function renderListen(){
   inp.value='';inp.className='write-input';inp.disabled=false;
   document.getElementById('listen-submit').disabled=false;
   document.getElementById('listen-feedback').innerHTML='';
-  document.getElementById('listen-prompt').textContent='Schreibe den gehoerten Satz auf Spanisch.';
+  document.getElementById('listen-prompt').textContent=t('listenPrompt');
+  inp.placeholder=t('listenPlaceholder');
   setTimeout(()=>{playListenWord();inp.focus()},400);
 }
 
@@ -2380,20 +2787,20 @@ function checkListenAnswer(){
   if(isExact){
     inp.className='write-input correct';
     sessionCorrect++;state.totalCorrect++;addXP(20);sessionXP+=20;state.dailyDone++;
-    document.getElementById('listen-feedback').innerHTML=`<div class="write-answer ok">Perfekt! &#127911;</div>`;
+    document.getElementById('listen-feedback').innerHTML=`<div class="write-answer ok">${t('perfectMsg')} &#127911;</div>`;
   }else if(fuzzyScore>=0.7){
     inp.className='write-input correct';
     sessionCorrect++;state.totalCorrect++;addXP(12);sessionXP+=12;state.dailyDone++;
-    document.getElementById('listen-feedback').innerHTML=`<div class="write-answer ok">Fast! &#128077;<br>Richtig: "${correctSentence}"</div>`;
+    document.getElementById('listen-feedback').innerHTML=`<div class="write-answer ok">${t('almostMsg')} &#128077;<br>${t('correctAnswer')} "${correctSentence}"</div>`;
   }else if(fuzzyScore>=0.4){
     inp.className='write-input wrong';
     sessionWrong++;
-    document.getElementById('listen-feedback').innerHTML=`<div class="write-answer nok">Teilweise richtig.<br>Der Satz war: "${correctSentence}"<br>(${w.de})</div>`;
+    document.getElementById('listen-feedback').innerHTML=`<div class="write-answer nok">${t('listenPartial')}<br>${t('listenSentenceWas')} "${correctSentence}"<br>(${w[LANG]})</div>`;
     addToMistakeBank(w.es,answer);
   }else{
     inp.className='write-input wrong';
     sessionWrong++;
-    document.getElementById('listen-feedback').innerHTML=`<div class="write-answer nok">Der Satz war: "${correctSentence}"<br>Bedeutung: ${w.de}</div>`;
+    document.getElementById('listen-feedback').innerHTML=`<div class="write-answer nok">${t('listenSentenceWas')} "${correctSentence}"<br>${t('listenMeaning')} ${w[LANG]}</div>`;
     addToMistakeBank(w.es,answer);
   }
   listenIdx++;saveState();checkAchievements();
@@ -2425,16 +2832,16 @@ function startDailySession(){
 // PAST TENSE CONJUGATIONS — Pretérito Perfecto
 // ============================================================
 const CONJUGATIONS_PAST=[
-{inf:"ser",de:"sein (war)",tense:"Pretérito Indefinido",forms:["fui","fuiste","fue","fuimos","fuisteis","fueron"]},
-{inf:"estar",de:"sein/war (Zustand)",tense:"Pretérito Indefinido",forms:["estuve","estuviste","estuvo","estuvimos","estuvisteis","estuvieron"]},
-{inf:"tener",de:"haben (hatte)",tense:"Pretérito Indefinido",forms:["tuve","tuviste","tuvo","tuvimos","tuvisteis","tuvieron"]},
-{inf:"hacer",de:"machen (machte)",tense:"Pretérito Indefinido",forms:["hice","hiciste","hizo","hicimos","hicisteis","hicieron"]},
-{inf:"ir",de:"gehen (ging)",tense:"Pretérito Indefinido",forms:["fui","fuiste","fue","fuimos","fuisteis","fueron"]},
-{inf:"poder",de:"koennen (konnte)",tense:"Pretérito Indefinido",forms:["pude","pudiste","pudo","pudimos","pudisteis","pudieron"]},
-{inf:"decir",de:"sagen (sagte)",tense:"Pretérito Indefinido",forms:["dije","dijiste","dijo","dijimos","dijisteis","dijeron"]},
-{inf:"venir",de:"kommen (kam)",tense:"Pretérito Indefinido",forms:["vine","viniste","vino","vinimos","vinisteis","vinieron"]},
-{inf:"hablar",de:"sprechen (sprach)",tense:"Pretérito Indefinido",forms:["hablé","hablaste","habló","hablamos","hablasteis","hablaron"]},
-{inf:"comer",de:"essen (ass)",tense:"Pretérito Indefinido",forms:["comí","comiste","comió","comimos","comisteis","comieron"]},
+{inf:"ser",de:"sein (war)",en:"to be (was)",tense:"Pretérito Indefinido",forms:["fui","fuiste","fue","fuimos","fuisteis","fueron"]},
+{inf:"estar",de:"sein/war (Zustand)",en:"to be (was - state)",tense:"Pretérito Indefinido",forms:["estuve","estuviste","estuvo","estuvimos","estuvisteis","estuvieron"]},
+{inf:"tener",de:"haben (hatte)",en:"to have (had)",tense:"Pretérito Indefinido",forms:["tuve","tuviste","tuvo","tuvimos","tuvisteis","tuvieron"]},
+{inf:"hacer",de:"machen (machte)",en:"to do/make (did)",tense:"Pretérito Indefinido",forms:["hice","hiciste","hizo","hicimos","hicisteis","hicieron"]},
+{inf:"ir",de:"gehen (ging)",en:"to go (went)",tense:"Pretérito Indefinido",forms:["fui","fuiste","fue","fuimos","fuisteis","fueron"]},
+{inf:"poder",de:"koennen (konnte)",en:"to be able (could)",tense:"Pretérito Indefinido",forms:["pude","pudiste","pudo","pudimos","pudisteis","pudieron"]},
+{inf:"decir",de:"sagen (sagte)",en:"to say (said)",tense:"Pretérito Indefinido",forms:["dije","dijiste","dijo","dijimos","dijisteis","dijeron"]},
+{inf:"venir",de:"kommen (kam)",en:"to come (came)",tense:"Pretérito Indefinido",forms:["vine","viniste","vino","vinimos","vinisteis","vinieron"]},
+{inf:"hablar",de:"sprechen (sprach)",en:"to speak (spoke)",tense:"Pretérito Indefinido",forms:["hablé","hablaste","habló","hablamos","hablasteis","hablaron"]},
+{inf:"comer",de:"essen (ass)",en:"to eat (ate)",tense:"Pretérito Indefinido",forms:["comí","comiste","comió","comimos","comisteis","comieron"]},
 ];
 
 // ============================================================
@@ -2453,7 +2860,7 @@ function getMistakeWords(){
   const mistakes=[];
   state.mistakeBank.forEach(m=>{
     const n=s=>s.toLowerCase().replace(/[¿¡!?.,;:'"()…\-]/g,'').trim();
-    const idx=WORDS.findIndex(w=>n(w.es)===n(m.correct)||n(w.de)===n(m.correct));
+    const idx=WORDS.findIndex(w=>n(w.es)===n(m.correct)||n(w.de)===n(m.correct)||(w.en&&n(w.en)===n(m.correct)));
     if(idx>=0&&!mistakes.includes(idx))mistakes.push(idx);
   });
   return mistakes;
@@ -2462,7 +2869,7 @@ function getMistakeWords(){
 function startMistakeDrill(){
   currentMode='write';selectedCategory=null;
   const mistakes=getMistakeWords();
-  if(mistakes.length===0){showToast('Keine Fehler zum Wiederholen!');return}
+  if(mistakes.length===0){showToast(t('noMistakes'));return}
   sessionWords=shuffle(mistakes.slice(0,15)).map(i=>({...WORDS[i],idx:i}));
   sessionIdx=0;sessionCorrect=0;sessionWrong=0;sessionXP=0;
   state.sessions++;saveState();
@@ -2574,8 +2981,10 @@ function renderWeekPlan(){
   const s=getStats();
   const totalDays=CURRICULUM.length*7;
   const currentDay=daysBetween(state.firstSessionDate||getToday(),getToday())+1;
+  const weekNames=['currW1','currW2','currW3','currW4','currW5','currW6','currW7','currW8'];
+  const weekName=t(weekNames[week-1])||plan.name;
   let html=`<div class="week-plan">`;
-  html+=`<div class="week-plan-header"><h4>Woche ${week}/${CURRICULUM.length}: ${plan.name}</h4><span class="week-badge">Tag ${currentDay}/${totalDays}</span></div>`;
+  html+=`<div class="week-plan-header"><h4>${t('weekLabel')} ${week}/${CURRICULUM.length}: ${weekName}</h4><span class="week-badge">${t('dayLabel')} ${currentDay}/${totalDays}</span></div>`;
   html+=`<div class="week-plan-focus">${plan.focus}</div>`;
   html+=`<div style="font-size:11px;color:var(--text3);margin-bottom:8px;font-style:italic">${plan.daily}</div>`;
   html+=`<div class="week-plan-tasks">`;
@@ -2611,7 +3020,7 @@ function renderGrammar(){
 // ============================================================
 // INIT
 // ============================================================
-loadState();renderHome();
+loadState();updateStaticUI();renderHome();
 </script>
 </body>
 </html>
