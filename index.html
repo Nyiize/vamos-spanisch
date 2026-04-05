@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Vamos — Spanisch lernen</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf8f5;--surface:#fff;--surface2:#f5f0ea;--border:#e8e0d6;
+  --text:#1a1a1a;--text2:#6b6560;--text3:#9e9590;
+  --accent:#e8593c;--accent2:#d94f34;--accent-light:#fef0ed;
+  --green:#22c55e;--green-light:#dcfce7;--green-dark:#16a34a;
+  --blue:#3b82f6;--blue-light:#dbeafe;
+  --amber:#f59e0b;--amber-light:#fef3c7;
+  --purple:#8b5cf6;--purple-light:#ede9fe;
+  --radius:12px;--radius-lg:16px;--radius-xl:24px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08);
+  --shadow-lg:0 8px 24px rgba(0,0,0,.12);
+  --transition:all .2s ease;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button{font-family:var(--font);cursor:pointer;border:none;background:none;font-size:inherit}
+input,select{font-family:var(--font);font-size:inherit}
+
+.app{max-width:480px;margin:0 auto;padding:0 16px 100px}
+.screen{display:none;animation:fadeIn .3s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{transform:scale(.8);opacity:0}50%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes confetti{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(-200px) rotate(720deg);opacity:0}}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes bounceIn{0%{transform:scale(0)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+
+/* Header */
+.header{padding:20px 0 8px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:24px;font-weight:800;color:var(--accent);letter-spacing:-1px}
+.logo span{color:var(--text)}
+.header-stats{display:flex;gap:8px;align-items:center}
+.streak-badge,.xp-badge{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:700}
+.streak-badge{background:var(--amber-light);color:#b45309}
+.xp-badge{background:var(--accent-light);color:var(--accent)}
+
+/* Nav */
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:8px 0 env(safe-area-inset-bottom,8px);z-index:100;display:flex;justify-content:center}
+.nav-inner{display:flex;max-width:480px;width:100%}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;color:var(--text3);font-size:10px;font-weight:600;transition:var(--transition)}
+.nav-btn.active{color:var(--accent)}
+.nav-btn svg{width:24px;height:24px}
+
+/* Cards */
+.card{background:var(--surface);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow);border:1px solid var(--border)}
+
+/* Home */
+.welcome{padding:24px 0 12px}
+.welcome h2{font-size:26px;font-weight:800;line-height:1.2}
+.welcome p{color:var(--text2);margin-top:4px;font-size:15px}
+
+.daily-goal{margin:12px 0;padding:20px;background:linear-gradient(135deg,var(--accent),#c0392b);border-radius:var(--radius-lg);color:#fff}
+.daily-goal-label{font-size:13px;opacity:.85;font-weight:600}
+.daily-goal-bar{margin:10px 0 6px;height:10px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.daily-goal-fill{height:100%;background:#fff;border-radius:99px;transition:width .5s ease}
+.daily-goal-text{font-size:13px;font-weight:600}
+
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.mode-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 12px;text-align:center;transition:var(--transition);cursor:pointer}
+.mode-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.mode-card:active{transform:scale(.97)}
+.mode-card.featured{border:2px solid var(--accent);background:var(--accent-light)}
+.mode-icon{font-size:28px;margin-bottom:6px}
+.mode-title{font-size:14px;font-weight:700}
+.mode-desc{font-size:11px;color:var(--text2);margin-top:2px}
+.mode-badge{display:inline-block;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:2px 6px;border-radius:4px;margin-top:4px;background:var(--accent);color:#fff}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 8px;text-align:center}
+.stat-num{font-size:20px;font-weight:800;color:var(--accent)}
+.stat-label{font-size:10px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+.srs-due{margin:12px 0;padding:16px;background:var(--blue-light);border:1px solid var(--blue);border-radius:var(--radius-lg);cursor:pointer;transition:var(--transition)}
+.srs-due:hover{box-shadow:var(--shadow-md)}
+.srs-due h4{font-size:15px;font-weight:700;color:var(--blue)}
+.srs-due p{font-size:13px;color:var(--text2);margin-top:2px}
+
+.category-section{margin:16px 0 8px}
+.category-section h3{font-size:17px;font-weight:700;margin-bottom:10px}
+.cat-list{display:flex;flex-direction:column;gap:6px}
+.cat-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:var(--transition)}
+.cat-item:hover{box-shadow:var(--shadow);transform:translateX(4px)}
+.cat-icon{font-size:22px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--surface2)}
+.cat-info{flex:1}
+.cat-name{font-weight:700;font-size:13px}
+.cat-count{font-size:11px;color:var(--text2)}
+.cat-progress{width:50px;height:6px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.cat-progress-fill{height:100%;border-radius:99px;background:var(--green);transition:width .3s ease}
+
+/* Learn Header */
+.learn-header{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.learn-header h3{font-size:17px;font-weight:700}
+.back-btn{display:flex;align-items:center;gap:4px;color:var(--text2);font-size:14px;font-weight:600;padding:6px 12px;border-radius:8px;transition:var(--transition)}
+.back-btn:hover{background:var(--surface2)}
+.progress-bar{height:6px;background:var(--surface2);border-radius:99px;margin-bottom:12px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .4s ease}
+
+/* Flashcard */
+.flashcard-container{perspective:1000px;margin:16px 0}
+.flashcard{position:relative;width:100%;height:260px;cursor:pointer;transition:transform .6s;transform-style:preserve-3d}
+.flashcard.flipped{transform:rotateY(180deg)}
+.flashcard-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;border-radius:var(--radius-xl);padding:24px;text-align:center}
+.flashcard-front{background:linear-gradient(145deg,#fff,var(--surface2));border:2px solid var(--border);box-shadow:var(--shadow-md)}
+.flashcard-back{background:linear-gradient(145deg,var(--accent-light),#fff);border:2px solid var(--accent);transform:rotateY(180deg);box-shadow:var(--shadow-md)}
+.flashcard-lang{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:6px}
+.flashcard-word{font-size:32px;font-weight:800;line-height:1.2}
+.flashcard-example{font-size:13px;color:var(--text2);margin-top:10px;font-style:italic;max-width:280px}
+.flashcard-hint{font-size:11px;color:var(--text3);margin-top:14px}
+.flashcard-back .flashcard-word{color:var(--accent)}
+.flashcard-context{font-size:12px;color:var(--text3);margin-top:8px;padding:8px 12px;background:var(--surface2);border-radius:8px;max-width:300px}
+
+.rating-btns{display:flex;gap:8px;margin:12px 0;justify-content:center}
+.rating-btn{flex:1;max-width:100px;padding:12px 6px;border-radius:var(--radius);font-size:12px;font-weight:700;transition:var(--transition);text-align:center}
+.rating-btn:active{transform:scale(.95)}
+.rating-btn.again{background:#fef2f2;color:#dc2626;border:2px solid #fecaca}
+.rating-btn.hard{background:#fff7ed;color:#c2410c;border:2px solid #fed7aa}
+.rating-btn.ok{background:var(--amber-light);color:#b45309;border:2px solid #fde68a}
+.rating-btn.easy{background:var(--green-light);color:var(--green-dark);border:2px solid #a7f3d0}
+.rating-interval{display:block;font-size:10px;font-weight:600;opacity:.7;margin-top:2px}
+
+/* Quiz */
+.quiz-question{text-align:center;padding:24px 16px;margin:8px 0}
+.quiz-direction{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:6px}
+.quiz-word{font-size:30px;font-weight:800}
+.quiz-context{font-size:13px;color:var(--text2);margin-top:6px;font-style:italic}
+.quiz-options{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.quiz-option{padding:14px 18px;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);font-size:15px;font-weight:600;text-align:left;transition:var(--transition)}
+.quiz-option:hover{border-color:var(--accent);background:var(--accent-light)}
+.quiz-option.correct{border-color:var(--green);background:var(--green-light);animation:popIn .3s ease}
+.quiz-option.wrong{border-color:#dc2626;background:#fef2f2;animation:shake .4s ease}
+.quiz-option.reveal{border-color:var(--green);background:var(--green-light)}
+.quiz-option:disabled{cursor:default}
+
+/* Write */
+.write-prompt{text-align:center;padding:24px 16px;margin:8px 0}
+.write-input{width:100%;padding:14px 18px;font-size:18px;border:2px solid var(--border);border-radius:var(--radius);background:var(--surface);transition:var(--transition);text-align:center}
+.write-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-light)}
+.write-input.correct{border-color:var(--green);background:var(--green-light)}
+.write-input.wrong{border-color:#dc2626;background:#fef2f2}
+.write-submit{width:100%;padding:14px;background:var(--accent);color:#fff;border-radius:var(--radius);font-size:16px;font-weight:700;margin:10px 0;transition:var(--transition)}
+.write-submit:hover{background:var(--accent2)}
+.write-submit:disabled{opacity:.5;cursor:not-allowed}
+.write-answer{text-align:center;padding:10px;font-size:14px;font-weight:600;border-radius:var(--radius);margin:8px 0;animation:slideUp .3s ease}
+.write-answer.ok{color:var(--green-dark);background:var(--green-light)}
+.write-answer.nok{color:#dc2626;background:#fef2f2}
+
+/* Sprint */
+.sprint-timer{text-align:center;padding:12px 0}
+.sprint-time{font-size:48px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.sprint-score{font-size:14px;color:var(--text2);font-weight:600}
+.sprint-word{font-size:26px;font-weight:800;text-align:center;padding:20px;margin:8px 0;background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border)}
+.sprint-pair{font-size:18px;color:var(--text2);margin-top:6px}
+.sprint-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.sprint-btn{padding:18px;border-radius:var(--radius);font-size:18px;font-weight:700;transition:var(--transition)}
+.sprint-btn:active{transform:scale(.95)}
+.sprint-btn.no{background:#fef2f2;color:#dc2626;border:2px solid #fecaca}
+.sprint-btn.yes{background:var(--green-light);color:var(--green-dark);border:2px solid #a7f3d0}
+.sprint-btn.flash-correct{background:var(--green);color:#fff}
+.sprint-btn.flash-wrong{background:#dc2626;color:#fff}
+
+/* Conversation Mode */
+.conv-scene{padding:20px;background:var(--surface);border-radius:var(--radius-xl);border:1px solid var(--border);margin:12px 0}
+.conv-scene-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:4px}
+.conv-scene-desc{font-size:14px;color:var(--text2);margin-bottom:16px}
+.conv-messages{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.conv-msg{max-width:85%;padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.4;animation:slideUp .3s ease}
+.conv-msg.other{align-self:flex-start;background:var(--surface2);border-bottom-left-radius:4px}
+.conv-msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.conv-msg .conv-translation{font-size:11px;opacity:.7;margin-top:4px;font-style:italic}
+.conv-msg.other .conv-speaker{font-size:10px;font-weight:700;color:var(--accent);margin-bottom:2px}
+.conv-choices{display:flex;flex-direction:column;gap:8px}
+.conv-choice{padding:14px 18px;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);font-size:14px;font-weight:600;text-align:left;transition:var(--transition);cursor:pointer}
+.conv-choice:hover{border-color:var(--accent);background:var(--accent-light)}
+.conv-choice.correct{border-color:var(--green);background:var(--green-light)}
+.conv-choice.wrong{border-color:#dc2626;background:#fef2f2}
+.conv-choice .conv-choice-de{font-size:12px;color:var(--text3);margin-top:2px}
+.conv-prompt{font-size:13px;color:var(--text2);font-weight:600;margin-bottom:8px;padding:8px 12px;background:var(--surface2);border-radius:8px}
+
+/* Cloze / Lückentext */
+.cloze-sentence{font-size:20px;font-weight:600;line-height:1.6;text-align:center;padding:24px 16px;margin:12px 0}
+.cloze-blank{display:inline-block;min-width:80px;border-bottom:3px solid var(--accent);margin:0 4px;color:var(--accent);font-weight:800}
+.cloze-blank.filled{border-color:var(--green);color:var(--green-dark)}
+.cloze-blank.wrong-fill{border-color:#dc2626;color:#dc2626}
+.cloze-hint{text-align:center;font-size:13px;color:var(--text3);margin-bottom:12px}
+.cloze-options{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.cloze-opt{padding:10px 18px;background:var(--surface);border:2px solid var(--border);border-radius:99px;font-size:15px;font-weight:600;transition:var(--transition);cursor:pointer}
+.cloze-opt:hover{border-color:var(--accent)}
+.cloze-opt.selected{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cloze-opt.correct-opt{background:var(--green);color:#fff;border-color:var(--green)}
+.cloze-opt.wrong-opt{background:#dc2626;color:#fff;border-color:#dc2626;animation:shake .4s ease}
+.cloze-opt:disabled{opacity:.5;cursor:default}
+
+/* Sentence Builder */
+.sb-target{text-align:center;padding:20px;margin:12px 0;font-size:18px;color:var(--text2)}
+.sb-slots{min-height:56px;display:flex;flex-wrap:wrap;gap:6px;padding:16px;background:var(--surface);border:2px dashed var(--border);border-radius:var(--radius-lg);margin:8px 0;justify-content:center;align-items:center;transition:var(--transition)}
+.sb-slots.correct-slots{border-color:var(--green);background:var(--green-light)}
+.sb-slots.wrong-slots{border-color:#dc2626;background:#fef2f2;animation:shake .4s ease}
+.sb-word{padding:8px 14px;background:var(--surface);border:2px solid var(--border);border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;transition:var(--transition);user-select:none}
+.sb-word:hover{border-color:var(--accent);background:var(--accent-light)}
+.sb-word.in-slot{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sb-bank{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0;min-height:48px}
+.sb-check{width:100%;padding:14px;background:var(--accent);color:#fff;border-radius:var(--radius);font-size:16px;font-weight:700;margin:8px 0;transition:var(--transition)}
+.sb-check:hover{background:var(--accent2)}
+.sb-check:disabled{opacity:.5}
+.sb-correct-answer{text-align:center;padding:12px;font-size:15px;color:var(--green-dark);background:var(--green-light);border-radius:var(--radius);margin:8px 0;animation:slideUp .3s ease}
+
+/* Conjugation */
+.conj-verb{text-align:center;padding:20px}
+.conj-verb-word{font-size:32px;font-weight:800;color:var(--accent)}
+.conj-verb-de{font-size:16px;color:var(--text2);margin-top:4px}
+.conj-verb-tense{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-top:8px}
+.conj-grid{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.conj-row{display:flex;align-items:center;gap:10px}
+.conj-pronoun{width:80px;font-size:14px;font-weight:700;color:var(--text2);text-align:right}
+.conj-input{flex:1;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:15px;text-align:center;transition:var(--transition)}
+.conj-input:focus{outline:none;border-color:var(--accent)}
+.conj-input.correct{border-color:var(--green);background:var(--green-light);color:var(--green-dark)}
+.conj-input.wrong{border-color:#dc2626;background:#fef2f2}
+.conj-input.revealed{border-color:var(--amber);background:var(--amber-light);color:#92400e}
+.conj-check-btn{width:100%;padding:14px;background:var(--accent);color:#fff;border-radius:var(--radius);font-size:16px;font-weight:700;margin:12px 0}
+
+/* Results */
+.results{text-align:center;padding:28px 0}
+.results-icon{font-size:56px;animation:popIn .5s ease}
+.results h2{font-size:22px;font-weight:800;margin:10px 0 4px}
+.results p{color:var(--text2);font-size:14px}
+.results-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.results-stat{padding:14px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border)}
+.results-stat .stat-num{font-size:22px}
+.xp-earned{display:inline-flex;align-items:center;gap:6px;padding:8px 20px;background:var(--amber-light);border-radius:99px;font-size:16px;font-weight:800;color:#b45309;margin:10px 0;animation:popIn .5s ease .2s both}
+.results-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.btn-primary{padding:14px 24px;background:var(--accent);color:#fff;border-radius:var(--radius);font-size:16px;font-weight:700;transition:var(--transition)}
+.btn-primary:hover{background:var(--accent2)}
+.btn-secondary{padding:14px 24px;background:var(--surface);color:var(--text);border:2px solid var(--border);border-radius:var(--radius);font-size:16px;font-weight:700;transition:var(--transition)}
+
+/* SRS interval badge */
+.srs-interval-badge{font-size:11px;font-weight:600;color:var(--blue);background:var(--blue-light);padding:2px 8px;border-radius:99px}
+
+/* Profile */
+.profile-header{text-align:center;padding:20px 0}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#c0392b);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:32px;color:#fff;font-weight:800}
+.profile-level{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-light);padding:3px 12px;border-radius:99px;display:inline-block}
+.profile-xp-bar{max-width:200px;margin:8px auto 0;height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.profile-xp-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .5s ease}
+.profile-xp-text{font-size:11px;color:var(--text3);margin-top:3px}
+
+.achievements h3,.mastery-overview h3{font-size:16px;font-weight:700;margin-bottom:10px}
+.mastery-bars{display:flex;flex-direction:column;gap:6px}
+.mastery-row{display:flex;align-items:center;gap:8px}
+.mastery-label{width:70px;font-size:11px;font-weight:600;color:var(--text2)}
+.mastery-bar{flex:1;height:7px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.mastery-fill{height:100%;border-radius:99px;transition:width .5s ease}
+.mastery-fill.new{background:var(--text3)}
+.mastery-fill.learning{background:var(--blue)}
+.mastery-fill.familiar{background:var(--amber)}
+.mastery-fill.known{background:var(--green)}
+.mastery-fill.mastered{background:var(--accent)}
+.mastery-count{width:28px;font-size:11px;font-weight:700;text-align:right;color:var(--text2)}
+
+.achievement-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.achievement{padding:14px 6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);text-align:center}
+.achievement.unlocked{border-color:var(--amber);background:var(--amber-light)}
+.achievement.locked{opacity:.35;filter:grayscale(1)}
+.achievement-icon{font-size:24px}
+.achievement-name{font-size:10px;font-weight:700;margin-top:3px;color:var(--text2)}
+
+/* Word list */
+.search-bar{position:relative;margin:10px 0}
+.search-bar input{width:100%;padding:10px 14px 10px 38px;border:2px solid var(--border);border-radius:var(--radius);background:var(--surface);font-size:14px}
+.search-bar input:focus{outline:none;border-color:var(--accent)}
+.search-bar svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text3)}
+.filter-tabs{display:flex;gap:4px;margin:6px 0;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.filter-tabs::-webkit-scrollbar{display:none}
+.filter-tab{white-space:nowrap;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600;background:var(--surface);border:1px solid var(--border);color:var(--text2);transition:var(--transition);flex-shrink:0;cursor:pointer}
+.filter-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.word-list{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.word-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.word-mastery{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.word-mastery.m0{background:var(--text3)}.word-mastery.m1{background:var(--blue)}.word-mastery.m2{background:var(--amber)}.word-mastery.m3{background:var(--green)}.word-mastery.m4{background:var(--accent)}
+.word-de{font-weight:700;font-size:13px;flex:1}
+.word-es{font-size:13px;color:var(--text2);flex:1;text-align:right}
+.word-speak{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--surface2);color:var(--text2);flex-shrink:0;cursor:pointer;font-size:14px}
+
+/* Toast & Overlays */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:10px 20px;background:var(--text);color:#fff;border-radius:var(--radius);font-size:14px;font-weight:600;z-index:9999;animation:slideUp .3s ease;box-shadow:var(--shadow-lg)}
+.confetti-container{position:fixed;top:50%;left:50%;pointer-events:none;z-index:9999}
+.confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;animation:confetti 1s ease-out forwards}
+.level-up-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999;animation:fadeIn .3s ease}
+.level-up-card{background:var(--surface);border-radius:var(--radius-xl);padding:36px;text-align:center;animation:popIn .5s ease;max-width:320px}
+.level-up-card h2{font-size:26px;font-weight:800;margin:10px 0}
+.level-up-card p{color:var(--text2);margin-bottom:16px}
+.level-up-icon{font-size:56px;animation:pulse 1s ease infinite}
+
+/* Translate Mode */
+.tr-sentence{font-size:20px;font-weight:700;text-align:center;padding:28px 16px;line-height:1.5}
+.tr-textarea{width:100%;padding:14px 18px;font-size:17px;border:2px solid var(--border);border-radius:var(--radius);background:var(--surface);min-height:60px;resize:none;text-align:center;transition:var(--transition);font-family:var(--font)}
+.tr-textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-light)}
+.tr-textarea.correct{border-color:var(--green);background:var(--green-light)}
+.tr-textarea.wrong{border-color:#dc2626;background:#fef2f2}
+.tr-tip{text-align:center;font-size:12px;color:var(--text3);margin:6px 0}
+.tr-comparison{margin:10px 0;padding:14px;border-radius:var(--radius);animation:slideUp .3s ease}
+.tr-comparison.ok{background:var(--green-light);border:1px solid var(--green)}
+.tr-comparison.nok{background:#fef2f2;border:1px solid #fecaca}
+.tr-comparison .tr-yours{font-size:13px;color:var(--text2);margin-bottom:4px}
+.tr-comparison .tr-correct{font-size:15px;font-weight:700}
+.tr-comparison.ok .tr-correct{color:var(--green-dark)}
+.tr-comparison.nok .tr-correct{color:#dc2626}
+.tr-accept{font-size:12px;color:var(--text3);margin-top:6px;font-style:italic}
+
+/* Listen Mode */
+.listen-play{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#c0392b);color:#fff;font-size:48px;display:flex;align-items:center;justify-content:center;margin:24px auto;cursor:pointer;transition:var(--transition);box-shadow:var(--shadow-lg)}
+.listen-play:hover{transform:scale(1.05)}
+.listen-play:active{transform:scale(.95)}
+.listen-speed{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.listen-speed button{padding:6px 14px;border-radius:99px;font-size:12px;font-weight:700;border:2px solid var(--border);background:var(--surface);color:var(--text2);transition:var(--transition)}
+.listen-speed button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.listen-prompt{text-align:center;font-size:14px;color:var(--text2);margin:12px 0;font-weight:600}
+
+/* Daily Session */
+.daily-session{margin:12px 0;padding:16px;background:linear-gradient(135deg,#6366f1,#4f46e5);border-radius:var(--radius-lg);color:#fff;cursor:pointer;transition:var(--transition)}
+.daily-session:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.daily-session h4{font-size:15px;font-weight:700;margin-bottom:2px}
+.daily-session p{font-size:12px;opacity:.85}
+.daily-session .ds-steps{display:flex;gap:6px;margin-top:8px}
+.daily-session .ds-step{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;background:rgba(255,255,255,.2);border-radius:99px}
+
+/* 4-Week Plan */
+.week-plan{margin:12px 0;padding:16px;background:var(--surface);border:2px solid var(--accent);border-radius:var(--radius-lg)}
+.week-plan-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.week-plan-header h4{font-size:15px;font-weight:800;color:var(--accent)}
+.week-plan-header .week-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--accent-light);color:var(--accent)}
+.week-plan-focus{font-size:13px;color:var(--text2);margin-bottom:10px}
+.week-plan-tasks{display:flex;flex-direction:column;gap:6px}
+.week-task{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;background:var(--surface2);border-radius:8px;cursor:pointer;transition:var(--transition)}
+.week-task:hover{background:var(--accent-light)}
+.week-task.done{opacity:.5;text-decoration:line-through}
+.week-task-icon{font-size:16px}
+
+/* Grammar Reference */
+.grammar-card{margin:8px 0;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);border-left:4px solid var(--purple)}
+.grammar-card h4{font-size:14px;font-weight:800;color:var(--purple);margin-bottom:4px}
+.grammar-card .gr-rule{font-size:13px;margin-bottom:6px;line-height:1.4}
+.grammar-card .gr-examples{display:flex;flex-direction:column;gap:3px}
+.grammar-card .gr-ex{font-size:12px;color:var(--text2);padding:4px 8px;background:var(--purple-light);border-radius:6px}
+.grammar-card .gr-ex strong{color:var(--purple)}
+
+/* Conversation typing */
+.conv-type-input{width:100%;padding:12px 16px;font-size:15px;border:2px solid var(--border);border-radius:var(--radius);background:var(--surface);text-align:center;transition:var(--transition);margin-top:8px}
+.conv-type-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-light)}
+.conv-type-input.correct{border-color:var(--green);background:var(--green-light)}
+.conv-type-input.wrong{border-color:#dc2626;background:#fef2f2}
+.conv-type-submit{width:100%;padding:12px;background:var(--accent);color:#fff;border-radius:var(--radius);font-size:15px;font-weight:700;margin-top:8px}
+.conv-type-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:6px;cursor:pointer}
+.conv-type-hint:hover{color:var(--accent)}
+.conv-result{padding:10px 14px;border-radius:var(--radius);margin-top:8px;font-size:13px;animation:slideUp .3s ease}
+.conv-result.ok{background:var(--green-light);color:var(--green-dark)}
+.conv-result.nok{background:#fef2f2;color:#dc2626}
+.conv-result strong{display:block;margin-top:2px}
+
+/* Mistake bank indicator */
+.mistake-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#fef2f2;color:#dc2626;cursor:pointer}
+.mistake-badge:hover{background:#fee2e2}
+
+@media(max-width:400px){
+  .quiz-word,.flashcard-word{font-size:24px}
+  .flashcard{height:220px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="header">
+    <div class="logo">Vamos<span>.</span></div>
+    <div class="header-stats">
+      <div class="streak-badge">&#128293; <span id="streak-count">0</span></div>
+      <div class="xp-badge">&#9733; <span id="xp-count">0</span></div>
+    </div>
+  </div>
+  <div class="welcome">
+    <h2 id="welcome-text">Hola, Matthias!</h2>
+    <p>In 8 Wochen fliessend Spanisch sprechen.</p>
+  </div>
+  <div class="daily-goal">
+    <div class="daily-goal-label">Tagesziel: <span id="daily-done">0</span> / <span id="daily-target">12</span> Woerter</div>
+    <div class="daily-goal-bar"><div class="daily-goal-fill" id="daily-fill"></div></div>
+    <div class="daily-goal-text" id="daily-text"></div>
+  </div>
+  <div id="srs-due-box"></div>
+  <div id="daily-session-box"></div>
+  <div class="mode-grid">
+    <div class="mode-card featured" onclick="startMode('translate')">
+      <div class="mode-icon">&#128221;</div>
+      <div class="mode-title">Uebersetzen</div>
+      <div class="mode-desc">Ganze Saetze frei formulieren</div>
+      <div class="mode-badge">Schnellster Weg</div>
+    </div>
+    <div class="mode-card featured" onclick="startMode('listen')">
+      <div class="mode-icon">&#127911;</div>
+      <div class="mode-title">Zuhoeren</div>
+      <div class="mode-desc">Hoerverstehen trainieren</div>
+      <div class="mode-badge">Fuer Fluency</div>
+    </div>
+    <div class="mode-card" onclick="startMode('conv')">
+      <div class="mode-icon">&#128172;</div>
+      <div class="mode-title">Konversation</div>
+      <div class="mode-desc">Echte Dialoge ueben</div>
+    </div>
+    <div class="mode-card" onclick="startMode('conj')">
+      <div class="mode-icon">&#128300;</div>
+      <div class="mode-title">Konjugation</div>
+      <div class="mode-desc">Verbformen trainieren</div>
+    </div>
+    <div class="mode-card" onclick="startMode('build')">
+      <div class="mode-icon">&#128295;</div>
+      <div class="mode-title">Satzbau</div>
+      <div class="mode-desc">Saetze zusammenbauen</div>
+    </div>
+    <div class="mode-card" onclick="startMode('cloze')">
+      <div class="mode-icon">&#9999;&#65039;</div>
+      <div class="mode-title">Lueckentext</div>
+      <div class="mode-desc">Woerter im Kontext</div>
+    </div>
+    <div class="mode-card" onclick="startMode('learn')">
+      <div class="mode-icon">&#128218;</div>
+      <div class="mode-title">Karteikarten</div>
+      <div class="mode-desc">Spaced Repetition</div>
+    </div>
+    <div class="mode-card" onclick="startMode('quiz')">
+      <div class="mode-icon">&#127919;</div>
+      <div class="mode-title">Quiz</div>
+      <div class="mode-desc">Multiple Choice</div>
+    </div>
+    <div class="mode-card" onclick="startMode('write')">
+      <div class="mode-icon">&#9997;&#65039;</div>
+      <div class="mode-title">Schreiben</div>
+      <div class="mode-desc">Woerter eintippen</div>
+    </div>
+    <div class="mode-card" onclick="startMode('sprint')">
+      <div class="mode-icon">&#9889;</div>
+      <div class="mode-title">Sprint</div>
+      <div class="mode-desc">60 Sek. Challenge</div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="stat-learned">0</div><div class="stat-label">Gelernt</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-mastered">0</div><div class="stat-label">Perfekt</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-accuracy">0%</div><div class="stat-label">Quote</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-convs">0</div><div class="stat-label">Dialoge</div></div>
+  </div>
+  <div id="week-plan-box"></div>
+  <div id="mistake-box"></div>
+  <div class="category-section" id="grammar-section">
+    <h3>Grammatik-Muster</h3>
+    <div id="grammar-cards"></div>
+  </div>
+  <div class="category-section">
+    <h3>Kategorien</h3>
+    <div class="cat-list" id="cat-list"></div>
+  </div>
+</div>
+
+<!-- LEARN (Flashcards with SRS) -->
+<div class="screen" id="screen-learn">
+  <div class="learn-header">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurueck</button>
+    <h3 id="learn-title">Karteikarten</h3>
+    <span id="learn-counter" style="font-size:13px;color:var(--text2);font-weight:600"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="learn-progress"></div></div>
+  <div class="flashcard-container" onclick="flipCard()">
+    <div class="flashcard" id="flashcard">
+      <div class="flashcard-face flashcard-front">
+        <div class="flashcard-lang" id="fc-front-lang"></div>
+        <div class="flashcard-word" id="fc-front-word"></div>
+        <div class="flashcard-example" id="fc-front-example"></div>
+        <div class="flashcard-hint">Antippen zum Umdrehen</div>
+      </div>
+      <div class="flashcard-face flashcard-back">
+        <div class="flashcard-lang" id="fc-back-lang"></div>
+        <div class="flashcard-word" id="fc-back-word"></div>
+        <div class="flashcard-example" id="fc-back-example"></div>
+        <div class="flashcard-context" id="fc-context"></div>
+      </div>
+    </div>
+  </div>
+  <div class="rating-btns" id="rating-btns" style="display:none">
+    <button class="rating-btn again" onclick="rateCard(0)">Nochmal<span class="rating-interval" id="ri-0"></span></button>
+    <button class="rating-btn hard" onclick="rateCard(1)">Schwer<span class="rating-interval" id="ri-1"></span></button>
+    <button class="rating-btn ok" onclick="rateCard(2)">Gut<span class="rating-interval" id="ri-2"></span></button>
+    <button class="rating-btn easy" onclick="rateCard(3)">Leicht<span class="rating-interval" id="ri-3"></span></button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="screen-quiz">
+  <div class="learn-header">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurueck</button>
+    <h3>Quiz</h3>
+    <span id="quiz-counter" style="font-size:13px;color:var(--text2);font-weight:600"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="quiz-progress"></div></div>
+  <div class="quiz-question">
+    <div class="quiz-direction" id="quiz-direction"></div>
+    <div class="quiz-word" id="quiz-word"></div>
+    <div class="quiz-context" id="quiz-ctx"></div>
+  </div>
+  <div class="quiz-options" id="quiz-options"></div>
+</div>
+
+<!-- WRITE -->
+<div class="screen" id="screen-write">
+  <div class="learn-header">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurueck</button>
+    <h3>Schreiben</h3>
+    <span id="write-counter" style="font-size:13px;color:var(--text2);font-weight:600"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="write-progress"></div></div>
+  <div class="write-prompt">
+    <div class="quiz-direction" id="write-direction"></div>
+    <div class="quiz-word" id="write-word"></div>
+  </div>
+  <input type="text" class="write-input" id="write-input" placeholder="Antwort eintippen..." autocomplete="off" autocapitalize="off">
+  <button class="write-submit" id="write-submit" onclick="checkWriteAnswer()">Pruefen</button>
+  <div id="write-feedback"></div>
+</div>
+
+<!-- SPRINT -->
+<div class="screen" id="screen-sprint">
+  <div class="learn-header">
+    <button class="back-btn" onclick="endSprint()">&#8592; Beenden</button>
+    <h3>Sprint</h3>
+  </div>
+  <div class="sprint-timer">
+    <div class="sprint-time" id="sprint-time">60</div>
+    <div class="sprint-score">Punkte: <span id="sprint-score">0</span> | Streak: <span id="sprint-streak">0</span></div>
+  </div>
+  <div class="sprint-word">
+    <div id="sprint-de"></div>
+    <div class="sprint-pair" id="sprint-es"></div>
+  </div>
+  <div class="sprint-btns">
+    <button class="sprint-btn no" id="sprint-no" onclick="sprintAnswer(false)">&#10008; Falsch</button>
+    <button class="sprint-btn yes" id="sprint-yes" onclick="sprintAnswer(true)">&#10004; Richtig</button>
+  </div>
+</div>
+
+<!-- CONVERSATION -->
+<div class="screen" id="screen-conv">
+  <div class="learn-header">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurueck</button>
+    <h3 id="conv-title">Konversation</h3>
+    <span id="conv-counter" style="font-size:13px;color:var(--text2);font-weight:600"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="conv-progress"></div></div>
+  <div class="conv-scene" id="conv-scene"></div>
+</div>
+
+<!-- CLOZE -->
+<div class="screen" id="screen-cloze">
+  <div class="learn-header">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurueck</button>
+    <h3>Lueckentext</h3>
+    <span id="cloze-counter" style="font-size:13px;color:var(--text2);font-weight:600"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="cloze-progress"></div></div>
+  <div class="cloze-sentence" id="cloze-sentence"></div>
+  <div class="cloze-hint" id="cloze-hint"></div>
+  <div class="cloze-options" id="cloze-options"></div>
+  <div id="cloze-feedback"></div>
+</div>
+
+<!-- SENTENCE BUILDER -->
+<div class="screen" id="screen-build">
+  <div class="learn-header">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurueck</button>
+    <h3>Satzbau</h3>
+    <span id="build-counter" style="font-size:13px;color:var(--text2);font-weight:600"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="build-progress"></div></div>
+  <div class="sb-target" id="sb-target"></div>
+  <div class="sb-slots" id="sb-slots"></div>
+  <div class="sb-bank" id="sb-bank"></div>
+  <button class="sb-check" id="sb-check" onclick="checkSentence()">Pruefen</button>
+  <div id="sb-feedback"></div>
+</div>
+
+<!-- CONJUGATION -->
+<div class="screen" id="screen-conj">
+  <div class="learn-header">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurueck</button>
+    <h3>Konjugation</h3>
+    <span id="conj-counter" style="font-size:13px;color:var(--text2);font-weight:600"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="conj-progress"></div></div>
+  <div class="conj-verb">
+    <div class="conj-verb-word" id="conj-word"></div>
+    <div class="conj-verb-de" id="conj-de"></div>
+    <div class="conj-verb-tense" id="conj-tense">Presente</div>
+  </div>
+  <div class="conj-grid" id="conj-grid"></div>
+  <button class="conj-check-btn" id="conj-check" onclick="checkConjugation()">Pruefen</button>
+  <div id="conj-feedback"></div>
+</div>
+
+<!-- TRANSLATE (Free Production) -->
+<div class="screen" id="screen-translate">
+  <div class="learn-header">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurueck</button>
+    <h3>Uebersetzen</h3>
+    <span id="tr-counter" style="font-size:13px;color:var(--text2);font-weight:600"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="tr-progress"></div></div>
+  <div class="tr-sentence" id="tr-sentence"></div>
+  <div class="tr-tip" id="tr-tip"></div>
+  <textarea class="tr-textarea" id="tr-input" placeholder="Spanische Uebersetzung eintippen..." rows="2"></textarea>
+  <button class="write-submit" id="tr-submit" onclick="checkTranslation()">Pruefen</button>
+  <div id="tr-feedback"></div>
+</div>
+
+<!-- LISTEN (Listening Comprehension) -->
+<div class="screen" id="screen-listen">
+  <div class="learn-header">
+    <button class="back-btn" onclick="goHome()">&#8592; Zurueck</button>
+    <h3>Zuhoeren</h3>
+    <span id="listen-counter" style="font-size:13px;color:var(--text2);font-weight:600"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="listen-progress"></div></div>
+  <button class="listen-play" id="listen-play" onclick="playListenWord()">&#128264;</button>
+  <div class="listen-speed">
+    <button class="active" onclick="setListenSpeed(0.7,this)">Langsam</button>
+    <button onclick="setListenSpeed(0.9,this)">Normal</button>
+    <button onclick="setListenSpeed(1.1,this)">Schnell</button>
+  </div>
+  <div class="listen-prompt" id="listen-prompt">Was hoerst du? Tippe die deutsche Uebersetzung.</div>
+  <input type="text" class="write-input" id="listen-input" placeholder="Den gehoerten Satz eintippen..." autocomplete="off" autocapitalize="off">
+  <button class="write-submit" id="listen-submit" onclick="checkListenAnswer()">Pruefen</button>
+  <div id="listen-feedback"></div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="screen-results">
+  <div class="results">
+    <div class="results-icon" id="results-icon"></div>
+    <h2 id="results-title"></h2>
+    <p id="results-subtitle"></p>
+    <div class="xp-earned" id="results-xp"></div>
+    <div class="results-stats">
+      <div class="results-stat"><div class="stat-num" id="res-correct">0</div><div class="stat-label">Richtig</div></div>
+      <div class="results-stat"><div class="stat-num" id="res-wrong">0</div><div class="stat-label">Falsch</div></div>
+      <div class="results-stat"><div class="stat-num" id="res-accuracy">0%</div><div class="stat-label">Quote</div></div>
+    </div>
+    <div class="results-actions">
+      <button class="btn-primary" id="results-again">Nochmal</button>
+      <button class="btn-secondary" onclick="goHome()">Zurueck</button>
+    </div>
+  </div>
+</div>
+
+<!-- WORDS -->
+<div class="screen" id="screen-words">
+  <div class="header">
+    <div class="logo">Woerter<span>.</span></div>
+    <div style="font-size:13px;color:var(--text2);font-weight:600"><span id="words-total">500</span> Woerter</div>
+  </div>
+  <div class="search-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Suche..." id="word-search" oninput="filterWords()">
+  </div>
+  <div class="filter-tabs" id="filter-tabs"></div>
+  <div class="word-list" id="word-list"></div>
+</div>
+
+<!-- PROFILE -->
+<div class="screen" id="screen-profile">
+  <div class="profile-header">
+    <div class="profile-avatar">M</div>
+    <div class="profile-level" id="profile-level">Level 1</div>
+    <h2 style="margin-top:4px">Matthias</h2>
+    <div class="profile-xp-bar"><div class="profile-xp-fill" id="profile-xp-fill"></div></div>
+    <div class="profile-xp-text" id="profile-xp-text"></div>
+  </div>
+  <div class="stats-row" style="margin:12px 0">
+    <div class="stat-card"><div class="stat-num" id="p-streak">0</div><div class="stat-label">Streak</div></div>
+    <div class="stat-card"><div class="stat-num" id="p-sessions">0</div><div class="stat-label">Sessions</div></div>
+    <div class="stat-card"><div class="stat-num" id="p-total-xp">0</div><div class="stat-label">Total XP</div></div>
+    <div class="stat-card"><div class="stat-num" id="p-convs">0</div><div class="stat-label">Dialoge</div></div>
+  </div>
+  <div class="mastery-overview" style="margin:16px 0">
+    <h3>Wortschatz</h3>
+    <div class="mastery-bars" id="mastery-bars"></div>
+  </div>
+  <div class="achievements" style="margin:16px 0">
+    <h3>Erfolge</h3>
+    <div class="achievement-grid" id="achievements"></div>
+  </div>
+  <button class="btn-secondary" style="width:100%;margin-top:12px;color:#dc2626;border-color:#fecaca" onclick="if(confirm('Fortschritt loeschen?')){localStorage.clear();location.reload()}">Zuruecksetzen</button>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="switchTab('home')" id="nav-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>Home
+    </button>
+    <button class="nav-btn" onclick="switchTab('words')" id="nav-words">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Woerter
+    </button>
+    <button class="nav-btn" onclick="switchTab('profile')" id="nav-profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil
+    </button>
+  </div>
+</nav>
+</div>
+
+<script>
+// ============================================================
+// WORD DATABASE — 500 most important words for conversation
+// Sorted by CONVERSATION FREQUENCY (most used first within each category)
+// ============================================================
+const WORDS=[
+// -- Saludos y cortesía --
+{de:"Hallo",es:"hola",cat:"saludos",ex:"¡Hola! ¿Qué tal?"},
+{de:"Guten Morgen",es:"buenos días",cat:"saludos",ex:"Buenos días, señor."},
+{de:"Guten Tag",es:"buenas tardes",cat:"saludos",ex:"Buenas tardes a todos."},
+{de:"Gute Nacht",es:"buenas noches",cat:"saludos",ex:"Buenas noches, hasta mañana."},
+{de:"Tschuess",es:"adiós",cat:"saludos",ex:"Adiós, nos vemos."},
+{de:"Bis spaeter",es:"hasta luego",cat:"saludos",ex:"Hasta luego, amigo."},
+{de:"Bitte",es:"por favor",cat:"saludos",ex:"Un café, por favor."},
+{de:"Danke",es:"gracias",cat:"saludos",ex:"Muchas gracias por todo."},
+{de:"Entschuldigung",es:"perdón",cat:"saludos",ex:"Perdón, ¿dónde está el baño?"},
+{de:"Ja",es:"sí",cat:"saludos",ex:"Sí, claro."},
+{de:"Nein",es:"no",cat:"saludos",ex:"No, gracias."},
+{de:"Willkommen",es:"bienvenido",cat:"saludos",ex:"Bienvenido a Barcelona."},
+{de:"Wie geht's?",es:"¿cómo estás?",cat:"saludos",ex:"Hola, ¿cómo estás?"},
+{de:"Gut",es:"bien",cat:"saludos",ex:"Estoy bien, gracias."},
+{de:"Schlecht",es:"mal",cat:"saludos",ex:"Me siento mal."},
+{de:"Bitte (Antwort)",es:"de nada",cat:"saludos",ex:"De nada, fue un placer."},
+{de:"Es tut mir leid",es:"lo siento",cat:"saludos",ex:"Lo siento, llegué tarde."},
+// -- Pronomen --
+{de:"ich",es:"yo",cat:"pronombres",ex:"Yo soy de Alemania."},
+{de:"du",es:"tú",cat:"pronombres",ex:"Tú eres mi amigo."},
+{de:"er",es:"él",cat:"pronombres",ex:"Él vive en Madrid."},
+{de:"sie (Singular)",es:"ella",cat:"pronombres",ex:"Ella trabaja aquí."},
+{de:"wir",es:"nosotros",cat:"pronombres",ex:"Nosotros vamos a la playa."},
+{de:"ihr",es:"vosotros",cat:"pronombres",ex:"Vosotros sois geniales."},
+{de:"sie (Plural)",es:"ellos",cat:"pronombres",ex:"Ellos llegan mañana."},
+{de:"Sie (formal)",es:"usted",cat:"pronombres",ex:"¿Usted habla inglés?"},
+{de:"mein",es:"mi",cat:"pronombres",ex:"Mi casa es tu casa."},
+{de:"dein",es:"tu",cat:"pronombres",ex:"¿Dónde está tu coche?"},
+{de:"sein/ihr",es:"su",cat:"pronombres",ex:"Su libro está aquí."},
+{de:"unser",es:"nuestro",cat:"pronombres",ex:"Nuestro equipo ganó."},
+{de:"dieser",es:"este",cat:"pronombres",ex:"Este libro es interesante."},
+{de:"jener",es:"ese",cat:"pronombres",ex:"Ese chico es mi hermano."},
+{de:"etwas",es:"algo",cat:"pronombres",ex:"¿Quieres algo?"},
+{de:"nichts",es:"nada",cat:"pronombres",ex:"No tengo nada."},
+{de:"alles",es:"todo",cat:"pronombres",ex:"Todo está bien."},
+{de:"jemand",es:"alguien",cat:"pronombres",ex:"¿Hay alguien aquí?"},
+{de:"niemand",es:"nadie",cat:"pronombres",ex:"No hay nadie."},
+// -- Verben --
+{de:"sein",es:"ser",cat:"verbos",ex:"Soy estudiante."},
+{de:"sein (Zustand)",es:"estar",cat:"verbos",ex:"Estoy cansado."},
+{de:"haben",es:"tener",cat:"verbos",ex:"Tengo dos hermanos."},
+{de:"machen/tun",es:"hacer",cat:"verbos",ex:"¿Qué haces?"},
+{de:"gehen",es:"ir",cat:"verbos",ex:"Voy al supermercado."},
+{de:"kommen",es:"venir",cat:"verbos",ex:"Vengo de Alemania."},
+{de:"koennen",es:"poder",cat:"verbos",ex:"¿Puedo ayudarte?"},
+{de:"wollen",es:"querer",cat:"verbos",ex:"Quiero un café."},
+{de:"muessen",es:"tener que",cat:"verbos",ex:"Tengo que irme."},
+{de:"sollen",es:"deber",cat:"verbos",ex:"Debo estudiar más."},
+{de:"wissen",es:"saber",cat:"verbos",ex:"No sé la respuesta."},
+{de:"kennen",es:"conocer",cat:"verbos",ex:"Conozco Barcelona."},
+{de:"sprechen",es:"hablar",cat:"verbos",ex:"Hablo un poco de español."},
+{de:"sagen",es:"decir",cat:"verbos",ex:"¿Qué dices?"},
+{de:"essen",es:"comer",cat:"verbos",ex:"Vamos a comer."},
+{de:"trinken",es:"beber",cat:"verbos",ex:"¿Quieres beber algo?"},
+{de:"sehen",es:"ver",cat:"verbos",ex:"Puedo ver el mar."},
+{de:"hoeren",es:"oír",cat:"verbos",ex:"No oigo nada."},
+{de:"lesen",es:"leer",cat:"verbos",ex:"Me gusta leer libros."},
+{de:"schreiben",es:"escribir",cat:"verbos",ex:"Escribo un email."},
+{de:"denken",es:"pensar",cat:"verbos",ex:"Pienso que sí."},
+{de:"glauben",es:"creer",cat:"verbos",ex:"Creo que tienes razón."},
+{de:"geben",es:"dar",cat:"verbos",ex:"Dame el libro."},
+{de:"nehmen",es:"tomar",cat:"verbos",ex:"Tomo el autobús."},
+{de:"arbeiten",es:"trabajar",cat:"verbos",ex:"Trabajo en marketing."},
+{de:"leben",es:"vivir",cat:"verbos",ex:"Vivo en Barcelona."},
+{de:"kaufen",es:"comprar",cat:"verbos",ex:"Quiero comprar esto."},
+{de:"bezahlen",es:"pagar",cat:"verbos",ex:"¿Dónde puedo pagar?"},
+{de:"spielen",es:"jugar",cat:"verbos",ex:"Los niños juegan en el parque."},
+{de:"lernen",es:"aprender",cat:"verbos",ex:"Aprendo español."},
+{de:"studieren",es:"estudiar",cat:"verbos",ex:"Estudio en la universidad."},
+{de:"verstehen",es:"entender",cat:"verbos",ex:"No entiendo."},
+{de:"lieben",es:"amar",cat:"verbos",ex:"Te amo."},
+{de:"moegen",es:"gustar",cat:"verbos",ex:"Me gusta la paella."},
+{de:"brauchen",es:"necesitar",cat:"verbos",ex:"Necesito ayuda."},
+{de:"finden",es:"encontrar",cat:"verbos",ex:"No encuentro mis llaves."},
+{de:"suchen",es:"buscar",cat:"verbos",ex:"Busco un restaurante."},
+{de:"warten",es:"esperar",cat:"verbos",ex:"Espera un momento."},
+{de:"helfen",es:"ayudar",cat:"verbos",ex:"¿Puedes ayudarme?"},
+{de:"anfangen",es:"empezar",cat:"verbos",ex:"Empezamos a las nueve."},
+{de:"beenden",es:"terminar",cat:"verbos",ex:"He terminado el trabajo."},
+{de:"oeffnen",es:"abrir",cat:"verbos",ex:"Abre la puerta."},
+{de:"schliessen",es:"cerrar",cat:"verbos",ex:"Cierra la ventana."},
+{de:"bringen",es:"traer",cat:"verbos",ex:"Trae la cuenta, por favor."},
+{de:"tragen",es:"llevar",cat:"verbos",ex:"Llevo una camiseta roja."},
+{de:"laufen",es:"correr",cat:"verbos",ex:"Corro todos los días."},
+{de:"schlafen",es:"dormir",cat:"verbos",ex:"Duermo ocho horas."},
+{de:"aufstehen",es:"levantarse",cat:"verbos",ex:"Me levanto a las siete."},
+{de:"sich setzen",es:"sentarse",cat:"verbos",ex:"Siéntate aquí."},
+{de:"anrufen",es:"llamar",cat:"verbos",ex:"Te llamo mañana."},
+{de:"zuhoeren",es:"escuchar",cat:"verbos",ex:"Escucha esta canción."},
+{de:"antworten",es:"responder",cat:"verbos",ex:"Responde mi mensaje."},
+{de:"fragen",es:"preguntar",cat:"verbos",ex:"Puedo preguntar algo."},
+{de:"versuchen",es:"intentar",cat:"verbos",ex:"Intento hablar español."},
+{de:"sich erinnern",es:"recordar",cat:"verbos",ex:"No recuerdo su nombre."},
+{de:"vergessen",es:"olvidar",cat:"verbos",ex:"Olvidé mi contraseña."},
+{de:"benutzen",es:"usar",cat:"verbos",ex:"Uso el teléfono."},
+{de:"schauen",es:"mirar",cat:"verbos",ex:"Mira esto."},
+{de:"fahren",es:"conducir",cat:"verbos",ex:"Conduzco al trabajo."},
+{de:"reisen",es:"viajar",cat:"verbos",ex:"Me encanta viajar."},
+{de:"ankommen",es:"llegar",cat:"verbos",ex:"Llegamos a las cinco."},
+{de:"verlassen",es:"salir",cat:"verbos",ex:"Salgo de casa a las ocho."},
+{de:"zurueckkehren",es:"volver",cat:"verbos",ex:"Vuelvo a las diez."},
+{de:"bleiben",es:"quedarse",cat:"verbos",ex:"Me quedo en casa."},
+{de:"kochen",es:"cocinar",cat:"verbos",ex:"Cocino la cena."},
+{de:"putzen",es:"limpiar",cat:"verbos",ex:"Limpio la casa."},
+{de:"waschen",es:"lavar",cat:"verbos",ex:"Lavo la ropa."},
+{de:"singen",es:"cantar",cat:"verbos",ex:"Canta muy bien."},
+{de:"tanzen",es:"bailar",cat:"verbos",ex:"¿Quieres bailar?"},
+{de:"schwimmen",es:"nadar",cat:"verbos",ex:"Nado en el mar."},
+{de:"sich freuen",es:"alegrarse",cat:"verbos",ex:"Me alegro de verte."},
+{de:"sich aendern",es:"cambiar",cat:"verbos",ex:"Todo cambia."},
+{de:"funktionieren",es:"funcionar",cat:"verbos",ex:"No funciona el wifi."},
+{de:"passieren",es:"pasar",cat:"verbos",ex:"¿Qué pasó?"},
+{de:"zeigen",es:"mostrar",cat:"verbos",ex:"Muéstrame el camino."},
+{de:"erklaeren",es:"explicar",cat:"verbos",ex:"¿Puedes explicarme?"},
+{de:"bitten",es:"pedir",cat:"verbos",ex:"Pido la cuenta."},
+{de:"erzaehlen",es:"contar",cat:"verbos",ex:"Cuéntame tu historia."},
+{de:"legen/stellen",es:"poner",cat:"verbos",ex:"Pon el libro en la mesa."},
+{de:"folgen",es:"seguir",cat:"verbos",ex:"Sigue recto."},
+{de:"beginnen",es:"comenzar",cat:"verbos",ex:"Comienza la clase."},
+{de:"teilen",es:"compartir",cat:"verbos",ex:"Comparto mi comida."},
+{de:"sich sorgen",es:"preocuparse",cat:"verbos",ex:"No te preocupes."},
+// -- Zahlen & Zeit --
+{de:"eins",es:"uno",cat:"numeros",ex:"Uno, dos, tres."},
+{de:"zwei",es:"dos",cat:"numeros",ex:"Dos cervezas, por favor."},
+{de:"drei",es:"tres",cat:"numeros",ex:"Tengo tres hijos."},
+{de:"vier",es:"cuatro",cat:"numeros",ex:"Son las cuatro."},
+{de:"fuenf",es:"cinco",cat:"numeros",ex:"Cinco minutos más."},
+{de:"sechs",es:"seis",cat:"numeros",ex:"Trabajo seis días."},
+{de:"sieben",es:"siete",cat:"numeros",ex:"A las siete de la mañana."},
+{de:"acht",es:"ocho",cat:"numeros",ex:"Ocho euros."},
+{de:"neun",es:"nueve",cat:"numeros",ex:"Nueve personas."},
+{de:"zehn",es:"diez",cat:"numeros",ex:"Diez kilómetros."},
+{de:"zwanzig",es:"veinte",cat:"numeros",ex:"Veinte años."},
+{de:"dreissig",es:"treinta",cat:"numeros",ex:"Treinta grados."},
+{de:"vierzig",es:"cuarenta",cat:"numeros",ex:"Cuarenta euros."},
+{de:"fuenfzig",es:"cincuenta",cat:"numeros",ex:"Cincuenta por ciento."},
+{de:"hundert",es:"cien",cat:"numeros",ex:"Cien metros."},
+{de:"tausend",es:"mil",cat:"numeros",ex:"Mil gracias."},
+{de:"die Zeit",es:"el tiempo",cat:"numeros",ex:"No tengo tiempo."},
+{de:"die Stunde",es:"la hora",cat:"numeros",ex:"¿Qué hora es?"},
+{de:"die Minute",es:"el minuto",cat:"numeros",ex:"Espera un minuto."},
+{de:"der Tag",es:"el día",cat:"numeros",ex:"Un buen día."},
+{de:"die Woche",es:"la semana",cat:"numeros",ex:"La próxima semana."},
+{de:"der Monat",es:"el mes",cat:"numeros",ex:"El mes pasado."},
+{de:"das Jahr",es:"el año",cat:"numeros",ex:"El año que viene."},
+{de:"heute",es:"hoy",cat:"numeros",ex:"Hoy es lunes."},
+{de:"morgen",es:"mañana",cat:"numeros",ex:"Hasta mañana."},
+{de:"gestern",es:"ayer",cat:"numeros",ex:"Ayer fue un buen día."},
+{de:"jetzt",es:"ahora",cat:"numeros",ex:"Ahora mismo."},
+{de:"spaeter",es:"después",cat:"numeros",ex:"Después vamos al cine."},
+{de:"frueher/vorher",es:"antes",cat:"numeros",ex:"Antes de comer."},
+{de:"immer",es:"siempre",cat:"numeros",ex:"Siempre llega tarde."},
+{de:"nie",es:"nunca",cat:"numeros",ex:"Nunca he estado en México."},
+{de:"manchmal",es:"a veces",cat:"numeros",ex:"A veces como paella."},
+{de:"Montag",es:"lunes",cat:"numeros",ex:"El lunes empiezo."},
+{de:"Dienstag",es:"martes",cat:"numeros",ex:"El martes tengo clase."},
+{de:"Mittwoch",es:"miércoles",cat:"numeros",ex:"Nos vemos el miércoles."},
+{de:"Donnerstag",es:"jueves",cat:"numeros",ex:"El jueves es festivo."},
+{de:"Freitag",es:"viernes",cat:"numeros",ex:"¡Por fin viernes!"},
+{de:"Samstag",es:"sábado",cat:"numeros",ex:"El sábado voy a la playa."},
+{de:"Sonntag",es:"domingo",cat:"numeros",ex:"El domingo descanso."},
+// -- Familie & Leute --
+{de:"die Familie",es:"la familia",cat:"familia",ex:"Mi familia vive en Alemania."},
+{de:"die Mutter",es:"la madre",cat:"familia",ex:"Mi madre cocina muy bien."},
+{de:"der Vater",es:"el padre",cat:"familia",ex:"Mi padre trabaja mucho."},
+{de:"der Bruder",es:"el hermano",cat:"familia",ex:"Tengo un hermano mayor."},
+{de:"die Schwester",es:"la hermana",cat:"familia",ex:"Mi hermana vive en Madrid."},
+{de:"der Sohn",es:"el hijo",cat:"familia",ex:"Su hijo tiene cinco años."},
+{de:"die Tochter",es:"la hija",cat:"familia",ex:"Su hija estudia medicina."},
+{de:"die Eltern",es:"los padres",cat:"familia",ex:"Mis padres vienen de visita."},
+{de:"die Kinder",es:"los niños",cat:"familia",ex:"Los niños juegan fuera."},
+{de:"der Freund",es:"el amigo",cat:"familia",ex:"Es mi mejor amigo."},
+{de:"die Freundin",es:"la amiga",cat:"familia",ex:"Mi amiga es española."},
+{de:"der Mann",es:"el hombre",cat:"familia",ex:"El hombre alto."},
+{de:"die Frau",es:"la mujer",cat:"familia",ex:"La mujer sonríe."},
+{de:"das Maedchen",es:"la chica",cat:"familia",ex:"La chica es joven."},
+{de:"der Junge",es:"el chico",cat:"familia",ex:"El chico juega fútbol."},
+{de:"der Partner",es:"la pareja",cat:"familia",ex:"Mi pareja es de aquí."},
+{de:"der Nachbar",es:"el vecino",cat:"familia",ex:"Mi vecino es muy amable."},
+{de:"der Chef",es:"el jefe",cat:"familia",ex:"Mi jefe es estricto."},
+{de:"der Kollege",es:"el compañero",cat:"familia",ex:"Mi compañero de trabajo."},
+{de:"die Leute",es:"la gente",cat:"familia",ex:"La gente aquí es simpática."},
+// -- Essen & Trinken --
+{de:"das Wasser",es:"el agua",cat:"comida",ex:"Un vaso de agua, por favor."},
+{de:"der Kaffee",es:"el café",cat:"comida",ex:"Un café con leche."},
+{de:"das Bier",es:"la cerveza",cat:"comida",ex:"Dos cervezas, por favor."},
+{de:"der Wein",es:"el vino",cat:"comida",ex:"Un vino tinto."},
+{de:"das Brot",es:"el pan",cat:"comida",ex:"Pan con tomate."},
+{de:"das Fleisch",es:"la carne",cat:"comida",ex:"No como carne."},
+{de:"der Fisch",es:"el pescado",cat:"comida",ex:"El pescado está fresco."},
+{de:"das Huhn",es:"el pollo",cat:"comida",ex:"Pollo a la parrilla."},
+{de:"der Reis",es:"el arroz",cat:"comida",ex:"Arroz con pollo."},
+{de:"die Kartoffel",es:"la patata",cat:"comida",ex:"Patatas bravas."},
+{de:"der Salat",es:"la ensalada",cat:"comida",ex:"Una ensalada mixta."},
+{de:"die Frucht",es:"la fruta",cat:"comida",ex:"Me gusta la fruta."},
+{de:"das Gemuese",es:"la verdura",cat:"comida",ex:"Como mucha verdura."},
+{de:"der Kaese",es:"el queso",cat:"comida",ex:"Queso manchego."},
+{de:"das Ei",es:"el huevo",cat:"comida",ex:"Tortilla de huevos."},
+{de:"die Milch",es:"la leche",cat:"comida",ex:"Un vaso de leche."},
+{de:"der Zucker",es:"el azúcar",cat:"comida",ex:"Sin azúcar, por favor."},
+{de:"das Salz",es:"la sal",cat:"comida",ex:"Pásame la sal."},
+{de:"das Fruehstueck",es:"el desayuno",cat:"comida",ex:"¿Qué hay de desayuno?"},
+{de:"das Mittagessen",es:"la comida",cat:"comida",ex:"La comida está lista."},
+{de:"das Abendessen",es:"la cena",cat:"comida",ex:"¿Dónde cenamos?"},
+{de:"das Restaurant",es:"el restaurante",cat:"comida",ex:"Vamos al restaurante."},
+{de:"die Speisekarte",es:"la carta",cat:"comida",ex:"¿Me trae la carta?"},
+{de:"die Rechnung",es:"la cuenta",cat:"comida",ex:"La cuenta, por favor."},
+{de:"das Trinkgeld",es:"la propina",cat:"comida",ex:"Dejé una propina."},
+{de:"der Tisch",es:"la mesa",cat:"comida",ex:"Una mesa para dos."},
+{de:"der Teller",es:"el plato",cat:"comida",ex:"El plato del día."},
+{de:"das Glas",es:"el vaso",cat:"comida",ex:"Un vaso de zumo."},
+{de:"die Gabel",es:"el tenedor",cat:"comida",ex:"Necesito un tenedor."},
+{de:"das Messer",es:"el cuchillo",cat:"comida",ex:"Pásame el cuchillo."},
+{de:"lecker",es:"rico",cat:"comida",ex:"¡Qué rico está!"},
+{de:"der Saft",es:"el zumo",cat:"comida",ex:"Zumo de naranja."},
+{de:"der Tee",es:"el té",cat:"comida",ex:"Un té verde."},
+// -- Haus & Objekte --
+{de:"das Haus",es:"la casa",cat:"casa",ex:"Mi casa es pequeña."},
+{de:"die Wohnung",es:"el piso",cat:"casa",ex:"Vivo en un piso."},
+{de:"das Zimmer",es:"la habitación",cat:"casa",ex:"La habitación es grande."},
+{de:"die Kueche",es:"la cocina",cat:"casa",ex:"Cocino en la cocina."},
+{de:"das Bad",es:"el baño",cat:"casa",ex:"¿Dónde está el baño?"},
+{de:"das Schlafzimmer",es:"el dormitorio",cat:"casa",ex:"El dormitorio es tranquilo."},
+{de:"die Tuer",es:"la puerta",cat:"casa",ex:"Cierra la puerta."},
+{de:"das Fenster",es:"la ventana",cat:"casa",ex:"Abre la ventana."},
+{de:"der Stuhl",es:"la silla",cat:"casa",ex:"Siéntate en la silla."},
+{de:"das Bett",es:"la cama",cat:"casa",ex:"La cama es cómoda."},
+{de:"das Telefon",es:"el teléfono",cat:"casa",ex:"¿Dónde está mi teléfono?"},
+{de:"der Computer",es:"el ordenador",cat:"casa",ex:"Trabajo con el ordenador."},
+{de:"der Schluessel",es:"la llave",cat:"casa",ex:"No encuentro las llaves."},
+{de:"das Geld",es:"el dinero",cat:"casa",ex:"No tengo dinero."},
+{de:"die Tasche",es:"el bolso",cat:"casa",ex:"Mi bolso está aquí."},
+{de:"das Buch",es:"el libro",cat:"casa",ex:"Leo un libro."},
+{de:"die Kleidung",es:"la ropa",cat:"casa",ex:"Necesito ropa nueva."},
+{de:"die Schuhe",es:"los zapatos",cat:"casa",ex:"Estos zapatos son nuevos."},
+{de:"die Brille",es:"las gafas",cat:"casa",ex:"¿Has visto mis gafas?"},
+{de:"die Uhr",es:"el reloj",cat:"casa",ex:"Mi reloj se ha parado."},
+{de:"die Zeitung",es:"el periódico",cat:"casa",ex:"Leo el periódico."},
+{de:"das Licht",es:"la luz",cat:"casa",ex:"Enciende la luz."},
+{de:"der Fernseher",es:"la televisión",cat:"casa",ex:"No veo mucho la televisión."},
+// -- Stadt & Transport --
+{de:"die Stadt",es:"la ciudad",cat:"ciudad",ex:"Barcelona es una ciudad bonita."},
+{de:"die Strasse",es:"la calle",cat:"ciudad",ex:"Vivo en esta calle."},
+{de:"der Platz",es:"la plaza",cat:"ciudad",ex:"Nos vemos en la plaza."},
+{de:"das Geschaeft",es:"la tienda",cat:"ciudad",ex:"La tienda cierra a las nueve."},
+{de:"der Markt",es:"el mercado",cat:"ciudad",ex:"Voy al mercado."},
+{de:"die Bank",es:"el banco",cat:"ciudad",ex:"Necesito ir al banco."},
+{de:"die Apotheke",es:"la farmacia",cat:"ciudad",ex:"¿Hay una farmacia cerca?"},
+{de:"das Krankenhaus",es:"el hospital",cat:"ciudad",ex:"El hospital está lejos."},
+{de:"die Kirche",es:"la iglesia",cat:"ciudad",ex:"La iglesia es antigua."},
+{de:"der Park",es:"el parque",cat:"ciudad",ex:"Paseo por el parque."},
+{de:"der Strand",es:"la playa",cat:"ciudad",ex:"Vamos a la playa."},
+{de:"das Auto",es:"el coche",cat:"ciudad",ex:"Voy en coche."},
+{de:"der Bus",es:"el autobús",cat:"ciudad",ex:"El autobús llega tarde."},
+{de:"die U-Bahn",es:"el metro",cat:"ciudad",ex:"Tomo el metro."},
+{de:"der Zug",es:"el tren",cat:"ciudad",ex:"El tren a Madrid."},
+{de:"das Flugzeug",es:"el avión",cat:"ciudad",ex:"Viajo en avión."},
+{de:"der Flughafen",es:"el aeropuerto",cat:"ciudad",ex:"Vamos al aeropuerto."},
+{de:"der Bahnhof",es:"la estación",cat:"ciudad",ex:"La estación de tren."},
+{de:"die Haltestelle",es:"la parada",cat:"ciudad",ex:"La parada de autobús."},
+{de:"das Taxi",es:"el taxi",cat:"ciudad",ex:"Llamamos un taxi."},
+{de:"die Bruecke",es:"el puente",cat:"ciudad",ex:"Cruzamos el puente."},
+{de:"die Ecke",es:"la esquina",cat:"ciudad",ex:"En la esquina hay una farmacia."},
+{de:"rechts",es:"a la derecha",cat:"ciudad",ex:"Gira a la derecha."},
+{de:"links",es:"a la izquierda",cat:"ciudad",ex:"Gira a la izquierda."},
+{de:"geradeaus",es:"recto",cat:"ciudad",ex:"Sigue recto."},
+{de:"nah",es:"cerca",cat:"ciudad",ex:"Está muy cerca."},
+{de:"weit",es:"lejos",cat:"ciudad",ex:"Está lejos de aquí."},
+{de:"die Karte",es:"el mapa",cat:"ciudad",ex:"¿Tienes un mapa?"},
+// -- Arbeit & Business --
+{de:"die Arbeit",es:"el trabajo",cat:"trabajo",ex:"Tengo mucho trabajo."},
+{de:"das Buero",es:"la oficina",cat:"trabajo",ex:"Voy a la oficina."},
+{de:"das Treffen",es:"la reunión",cat:"trabajo",ex:"Tengo una reunión a las tres."},
+{de:"das Projekt",es:"el proyecto",cat:"trabajo",ex:"Un nuevo proyecto."},
+{de:"der Kunde",es:"el cliente",cat:"trabajo",ex:"El cliente está contento."},
+{de:"das Problem",es:"el problema",cat:"trabajo",ex:"Tenemos un problema."},
+{de:"die Loesung",es:"la solución",cat:"trabajo",ex:"Encontramos la solución."},
+{de:"die E-Mail",es:"el correo",cat:"trabajo",ex:"Te envío un correo."},
+{de:"das Internet",es:"internet",cat:"trabajo",ex:"No hay internet."},
+{de:"die Seite",es:"la página",cat:"trabajo",ex:"La página web."},
+{de:"das Passwort",es:"la contraseña",cat:"trabajo",ex:"Olvidé mi contraseña."},
+{de:"die Nachricht",es:"el mensaje",cat:"trabajo",ex:"Te envío un mensaje."},
+{de:"das Handy",es:"el móvil",cat:"trabajo",ex:"¿Dónde está mi móvil?"},
+{de:"die Anzeige",es:"el anuncio",cat:"trabajo",ex:"Creamos un anuncio."},
+{de:"die Kampagne",es:"la campaña",cat:"trabajo",ex:"La campaña funciona bien."},
+{de:"der Preis",es:"el precio",cat:"trabajo",ex:"¿Cuál es el precio?"},
+{de:"die Zahlung",es:"el pago",cat:"trabajo",ex:"El pago está pendiente."},
+{de:"das Ergebnis",es:"el resultado",cat:"trabajo",ex:"Los resultados son buenos."},
+{de:"die Idee",es:"la idea",cat:"trabajo",ex:"Tengo una idea."},
+{de:"das Ziel",es:"el objetivo",cat:"trabajo",ex:"Nuestro objetivo es crecer."},
+{de:"die Erfahrung",es:"la experiencia",cat:"trabajo",ex:"Tengo experiencia."},
+{de:"die Moeglichkeit",es:"la oportunidad",cat:"trabajo",ex:"Es una buena oportunidad."},
+{de:"der Vertrag",es:"el contrato",cat:"trabajo",ex:"Firmamos el contrato."},
+{de:"das Team",es:"el equipo",cat:"trabajo",ex:"Un buen equipo."},
+// -- Adjektive --
+{de:"gross",es:"grande",cat:"adjetivos",ex:"Una casa grande."},
+{de:"klein",es:"pequeño",cat:"adjetivos",ex:"Un pueblo pequeño."},
+{de:"neu",es:"nuevo",cat:"adjetivos",ex:"Un coche nuevo."},
+{de:"alt",es:"viejo",cat:"adjetivos",ex:"Un edificio viejo."},
+{de:"jung",es:"joven",cat:"adjetivos",ex:"Es muy joven."},
+{de:"schoen",es:"bonito",cat:"adjetivos",ex:"Un día bonito."},
+{de:"haesslich",es:"feo",cat:"adjetivos",ex:"El edificio es feo."},
+{de:"gut",es:"bueno",cat:"adjetivos",ex:"Es un buen restaurante."},
+{de:"schlecht",es:"malo",cat:"adjetivos",ex:"El tiempo está malo."},
+{de:"schnell",es:"rápido",cat:"adjetivos",ex:"El tren es rápido."},
+{de:"langsam",es:"lento",cat:"adjetivos",ex:"Camina lento."},
+{de:"einfach",es:"fácil",cat:"adjetivos",ex:"Es muy fácil."},
+{de:"schwierig",es:"difícil",cat:"adjetivos",ex:"Es bastante difícil."},
+{de:"wichtig",es:"importante",cat:"adjetivos",ex:"Es muy importante."},
+{de:"moeglich",es:"posible",cat:"adjetivos",ex:"¿Es posible?"},
+{de:"noetig",es:"necesario",cat:"adjetivos",ex:"Es necesario."},
+{de:"fertig",es:"listo",cat:"adjetivos",ex:"¿Estás listo?"},
+{de:"richtig",es:"correcto",cat:"adjetivos",ex:"La respuesta correcta."},
+{de:"falsch",es:"incorrecto",cat:"adjetivos",ex:"Eso es incorrecto."},
+{de:"offen",es:"abierto",cat:"adjetivos",ex:"La tienda está abierta."},
+{de:"geschlossen",es:"cerrado",cat:"adjetivos",ex:"El banco está cerrado."},
+{de:"heiss",es:"caliente",cat:"adjetivos",ex:"El café está caliente."},
+{de:"kalt",es:"frío",cat:"adjetivos",ex:"Hoy hace frío."},
+{de:"warm",es:"caluroso",cat:"adjetivos",ex:"Un día caluroso."},
+{de:"teuer",es:"caro",cat:"adjetivos",ex:"Es demasiado caro."},
+{de:"billig",es:"barato",cat:"adjetivos",ex:"Este restaurante es barato."},
+{de:"frei",es:"libre",cat:"adjetivos",ex:"¿Está libre esta mesa?"},
+{de:"besetzt",es:"ocupado",cat:"adjetivos",ex:"Estoy ocupado."},
+{de:"gluecklich",es:"feliz",cat:"adjetivos",ex:"Soy feliz aquí."},
+{de:"traurig",es:"triste",cat:"adjetivos",ex:"Estoy un poco triste."},
+{de:"muede",es:"cansado",cat:"adjetivos",ex:"Estoy muy cansado."},
+{de:"krank",es:"enfermo",cat:"adjetivos",ex:"Estoy enfermo."},
+{de:"gesund",es:"sano",cat:"adjetivos",ex:"Comida sana."},
+{de:"interessant",es:"interesante",cat:"adjetivos",ex:"Un libro interesante."},
+{de:"langweilig",es:"aburrido",cat:"adjetivos",ex:"La película es aburrida."},
+{de:"lustig",es:"divertido",cat:"adjetivos",ex:"Es muy divertido."},
+{de:"leer",es:"vacío",cat:"adjetivos",ex:"El vaso está vacío."},
+{de:"voll",es:"lleno",cat:"adjetivos",ex:"El restaurante está lleno."},
+{de:"gleich",es:"igual",cat:"adjetivos",ex:"Da igual."},
+{de:"anders",es:"diferente",cat:"adjetivos",ex:"Es algo diferente."},
+{de:"perfekt",es:"perfecto",cat:"adjetivos",ex:"¡Perfecto!"},
+{de:"sicher",es:"seguro",cat:"adjetivos",ex:"¿Estás seguro?"},
+{de:"gefaehrlich",es:"peligroso",cat:"adjetivos",ex:"Es peligroso."},
+{de:"ruhig",es:"tranquilo",cat:"adjetivos",ex:"Un lugar tranquilo."},
+{de:"laut",es:"ruidoso",cat:"adjetivos",ex:"La calle es ruidosa."},
+{de:"allein",es:"solo",cat:"adjetivos",ex:"Vivo solo."},
+{de:"zusammen",es:"juntos",cat:"adjetivos",ex:"Vamos juntos."},
+{de:"bereit",es:"preparado",cat:"adjetivos",ex:"Estoy preparado."},
+{de:"zufrieden",es:"contento",cat:"adjetivos",ex:"Estoy contento con el resultado."},
+{de:"wuetend",es:"enfadado",cat:"adjetivos",ex:"Está enfadado."},
+// -- Adverbien & Verbinder --
+{de:"sehr",es:"muy",cat:"adverbios",ex:"Muy bien."},
+{de:"auch",es:"también",cat:"adverbios",ex:"Yo también."},
+{de:"schon",es:"ya",cat:"adverbios",ex:"Ya he comido."},
+{de:"noch",es:"todavía",cat:"adverbios",ex:"Todavía no."},
+{de:"nur",es:"solo",cat:"adverbios",ex:"Solo un momento."},
+{de:"mehr",es:"más",cat:"adverbios",ex:"Quiero más."},
+{de:"weniger",es:"menos",cat:"adverbios",ex:"Menos ruido."},
+{de:"genug",es:"bastante",cat:"adverbios",ex:"Es bastante grande."},
+{de:"fast",es:"casi",cat:"adverbios",ex:"Casi llegamos."},
+{de:"vielleicht",es:"quizás",cat:"adverbios",ex:"Quizás mañana."},
+{de:"wirklich",es:"realmente",cat:"adverbios",ex:"Realmente me gusta."},
+{de:"hier",es:"aquí",cat:"adverbios",ex:"Estoy aquí."},
+{de:"dort",es:"allí",cat:"adverbios",ex:"Vive allí."},
+{de:"so",es:"así",cat:"adverbios",ex:"Así es."},
+{de:"und",es:"y",cat:"adverbios",ex:"Tú y yo."},
+{de:"oder",es:"o",cat:"adverbios",ex:"¿Café o té?"},
+{de:"aber",es:"pero",cat:"adverbios",ex:"Quiero ir, pero no puedo."},
+{de:"weil",es:"porque",cat:"adverbios",ex:"Porque me gusta."},
+{de:"wenn",es:"si",cat:"adverbios",ex:"Si quieres, vamos."},
+{de:"als/wenn",es:"cuando",cat:"adverbios",ex:"Cuando llegué a casa."},
+{de:"dass",es:"que",cat:"adverbios",ex:"Creo que sí."},
+{de:"wie",es:"como",cat:"adverbios",ex:"Como un profesional."},
+{de:"deshalb",es:"por eso",cat:"adverbios",ex:"Por eso estoy aquí."},
+{de:"trotzdem",es:"sin embargo",cat:"adverbios",ex:"Sin embargo, es posible."},
+{de:"also",es:"entonces",cat:"adverbios",ex:"Entonces, ¿qué hacemos?"},
+{de:"waehrend",es:"mientras",cat:"adverbios",ex:"Mientras como, leo."},
+{de:"ohne",es:"sin",cat:"adverbios",ex:"Sin azúcar."},
+{de:"mit",es:"con",cat:"adverbios",ex:"Con leche."},
+{de:"fuer",es:"para",cat:"adverbios",ex:"Para ti."},
+{de:"von",es:"de",cat:"adverbios",ex:"Soy de Alemania."},
+{de:"in",es:"en",cat:"adverbios",ex:"Vivo en Barcelona."},
+{de:"auf",es:"sobre",cat:"adverbios",ex:"El libro está sobre la mesa."},
+{de:"unter",es:"debajo",cat:"adverbios",ex:"Debajo de la mesa."},
+{de:"zwischen",es:"entre",cat:"adverbios",ex:"Entre tú y yo."},
+{de:"vor",es:"delante",cat:"adverbios",ex:"Delante de la puerta."},
+{de:"hinter",es:"detrás",cat:"adverbios",ex:"Detrás del edificio."},
+{de:"neben",es:"al lado",cat:"adverbios",ex:"Al lado del banco."},
+// -- Fragewoerter --
+{de:"was?",es:"¿qué?",cat:"preguntas",ex:"¿Qué quieres?"},
+{de:"wer?",es:"¿quién?",cat:"preguntas",ex:"¿Quién eres?"},
+{de:"wo?",es:"¿dónde?",cat:"preguntas",ex:"¿Dónde vives?"},
+{de:"wann?",es:"¿cuándo?",cat:"preguntas",ex:"¿Cuándo llegas?"},
+{de:"warum?",es:"¿por qué?",cat:"preguntas",ex:"¿Por qué no?"},
+{de:"wie?",es:"¿cómo?",cat:"preguntas",ex:"¿Cómo estás?"},
+{de:"wie viel?",es:"¿cuánto?",cat:"preguntas",ex:"¿Cuánto cuesta?"},
+{de:"wie viele?",es:"¿cuántos?",cat:"preguntas",ex:"¿Cuántos años tienes?"},
+{de:"welcher?",es:"¿cuál?",cat:"preguntas",ex:"¿Cuál prefieres?"},
+// -- Koerper & Gesundheit --
+{de:"der Kopf",es:"la cabeza",cat:"cuerpo",ex:"Me duele la cabeza."},
+{de:"das Auge",es:"el ojo",cat:"cuerpo",ex:"Tiene los ojos verdes."},
+{de:"das Ohr",es:"la oreja",cat:"cuerpo",ex:"Me duele la oreja."},
+{de:"die Nase",es:"la nariz",cat:"cuerpo",ex:"Tiene la nariz roja."},
+{de:"der Mund",es:"la boca",cat:"cuerpo",ex:"Abre la boca."},
+{de:"die Hand",es:"la mano",cat:"cuerpo",ex:"Dame la mano."},
+{de:"der Fuss",es:"el pie",cat:"cuerpo",ex:"Me duele el pie."},
+{de:"der Ruecken",es:"la espalda",cat:"cuerpo",ex:"Me duele la espalda."},
+{de:"das Herz",es:"el corazón",cat:"cuerpo",ex:"Con todo mi corazón."},
+{de:"der Arzt",es:"el médico",cat:"cuerpo",ex:"Necesito un médico."},
+{de:"die Medizin",es:"la medicina",cat:"cuerpo",ex:"Tomo la medicina."},
+{de:"der Schmerz",es:"el dolor",cat:"cuerpo",ex:"Tengo dolor de cabeza."},
+{de:"die Gesundheit",es:"la salud",cat:"cuerpo",ex:"La salud es lo primero."},
+{de:"das Haar",es:"el pelo",cat:"cuerpo",ex:"Tiene el pelo largo."},
+{de:"der Arm",es:"el brazo",cat:"cuerpo",ex:"Me duele el brazo."},
+{de:"das Bein",es:"la pierna",cat:"cuerpo",ex:"Me duele la pierna."},
+{de:"der Zahn",es:"el diente",cat:"cuerpo",ex:"Me duele un diente."},
+{de:"der Finger",es:"el dedo",cat:"cuerpo",ex:"Me corté el dedo."},
+{de:"der Magen",es:"el estómago",cat:"cuerpo",ex:"Me duele el estómago."},
+// -- Natur & Wetter --
+{de:"die Sonne",es:"el sol",cat:"naturaleza",ex:"Hoy hace sol."},
+{de:"der Regen",es:"la lluvia",cat:"naturaleza",ex:"Mañana hay lluvia."},
+{de:"der Wind",es:"el viento",cat:"naturaleza",ex:"Hace mucho viento."},
+{de:"das Meer",es:"el mar",cat:"naturaleza",ex:"Me encanta el mar."},
+{de:"der Berg",es:"la montaña",cat:"naturaleza",ex:"Subimos la montaña."},
+{de:"der Fluss",es:"el río",cat:"naturaleza",ex:"El río es largo."},
+{de:"der Baum",es:"el árbol",cat:"naturaleza",ex:"Un árbol grande."},
+{de:"die Blume",es:"la flor",cat:"naturaleza",ex:"Las flores son bonitas."},
+{de:"der Himmel",es:"el cielo",cat:"naturaleza",ex:"El cielo está azul."},
+{de:"die Wolke",es:"la nube",cat:"naturaleza",ex:"No hay nubes hoy."},
+{de:"der Schnee",es:"la nieve",cat:"naturaleza",ex:"En Barcelona no nieva."},
+{de:"der Stern",es:"la estrella",cat:"naturaleza",ex:"Las estrellas brillan."},
+{de:"der Mond",es:"la luna",cat:"naturaleza",ex:"La luna llena."},
+{de:"die Erde",es:"la tierra",cat:"naturaleza",ex:"La tierra es redonda."},
+{de:"das Tier",es:"el animal",cat:"naturaleza",ex:"Me gustan los animales."},
+{de:"der Hund",es:"el perro",cat:"naturaleza",ex:"Tengo un perro."},
+{de:"die Katze",es:"el gato",cat:"naturaleza",ex:"El gato duerme."},
+{de:"der Vogel",es:"el pájaro",cat:"naturaleza",ex:"Los pájaros cantan."},
+{de:"das Wetter",es:"el clima",cat:"naturaleza",ex:"El clima aquí es bueno."},
+// -- Gefuehle --
+{de:"die Liebe",es:"el amor",cat:"emociones",ex:"El amor es bonito."},
+{de:"die Angst",es:"el miedo",cat:"emociones",ex:"Tengo miedo."},
+{de:"die Freude",es:"la alegría",cat:"emociones",ex:"¡Qué alegría!"},
+{de:"die Ueberraschung",es:"la sorpresa",cat:"emociones",ex:"¡Qué sorpresa!"},
+{de:"die Hoffnung",es:"la esperanza",cat:"emociones",ex:"Tengo esperanza."},
+{de:"der Traum",es:"el sueño",cat:"emociones",ex:"Mi sueño es viajar."},
+{de:"der Spass",es:"la diversión",cat:"emociones",ex:"¡Qué diversión!"},
+{de:"die Ruhe",es:"la calma",cat:"emociones",ex:"Necesito calma."},
+{de:"der Stress",es:"el estrés",cat:"emociones",ex:"Tengo mucho estrés."},
+{de:"die Lust",es:"las ganas",cat:"emociones",ex:"Tengo ganas de ir."},
+{de:"die Langeweile",es:"el aburrimiento",cat:"emociones",ex:"Muero de aburrimiento."},
+{de:"die Sorge",es:"la preocupación",cat:"emociones",ex:"No es una preocupación."},
+{de:"der Stolz",es:"el orgullo",cat:"emociones",ex:"Siento orgullo."},
+// -- Wichtige Ausdruecke --
+{de:"Wie viel kostet das?",es:"¿Cuánto cuesta?",cat:"ausdruecke",ex:"¿Cuánto cuesta este?"},
+{de:"Ich verstehe nicht",es:"No entiendo",cat:"ausdruecke",ex:"Lo siento, no entiendo."},
+{de:"Sprechen Sie Deutsch?",es:"¿Habla alemán?",cat:"ausdruecke",ex:"Perdón, ¿habla alemán?"},
+{de:"Ich spreche wenig Spanisch",es:"Hablo poco español",cat:"ausdruecke",ex:"Hablo poco español, lo siento."},
+{de:"Koennen Sie mir helfen?",es:"¿Puede ayudarme?",cat:"ausdruecke",ex:"Por favor, ¿puede ayudarme?"},
+{de:"Wo ist...?",es:"¿Dónde está...?",cat:"ausdruecke",ex:"¿Dónde está la estación?"},
+{de:"Ich haette gern...",es:"Me gustaría...",cat:"ausdruecke",ex:"Me gustaría un café."},
+{de:"Das macht nichts",es:"No importa",cat:"ausdruecke",ex:"No importa, está bien."},
+{de:"Natuerlich",es:"Claro",cat:"ausdruecke",ex:"Claro, sin problema."},
+{de:"In Ordnung",es:"Vale",cat:"ausdruecke",ex:"Vale, de acuerdo."},
+{de:"Viel Glueck",es:"Buena suerte",cat:"ausdruecke",ex:"Buena suerte con el examen."},
+{de:"Herzlichen Glueckwunsch",es:"Felicidades",cat:"ausdruecke",ex:"¡Felicidades por tu cumpleaños!"},
+{de:"Prost!",es:"¡Salud!",cat:"ausdruecke",ex:"¡Salud! Por nosotros."},
+{de:"Guten Appetit",es:"Buen provecho",cat:"ausdruecke",ex:"Buen provecho a todos."},
+{de:"Wie heisst du?",es:"¿Cómo te llamas?",cat:"ausdruecke",ex:"Hola, ¿cómo te llamas?"},
+{de:"Ich heisse...",es:"Me llamo...",cat:"ausdruecke",ex:"Me llamo Matthias."},
+{de:"Woher kommst du?",es:"¿De dónde eres?",cat:"ausdruecke",ex:"¿De dónde eres?"},
+{de:"Ich komme aus...",es:"Soy de...",cat:"ausdruecke",ex:"Soy de Alemania."},
+{de:"Wie alt bist du?",es:"¿Cuántos años tienes?",cat:"ausdruecke",ex:"¿Cuántos años tienes?"},
+{de:"Was machst du beruflich?",es:"¿A qué te dedicas?",cat:"ausdruecke",ex:"¿A qué te dedicas?"},
+{de:"Ich bin... von Beruf",es:"Soy...",cat:"ausdruecke",ex:"Soy marketero."},
+{de:"Mir gefaellt...",es:"Me gusta...",cat:"ausdruecke",ex:"Me gusta Barcelona."},
+{de:"Mir gefaellt nicht...",es:"No me gusta...",cat:"ausdruecke",ex:"No me gusta el frío."},
+{de:"Ich brauche...",es:"Necesito...",cat:"ausdruecke",ex:"Necesito un taxi."},
+{de:"Koennen Sie wiederholen?",es:"¿Puede repetir?",cat:"ausdruecke",ex:"¿Puede repetir, por favor?"},
+{de:"Langsamer bitte",es:"Más despacio, por favor",cat:"ausdruecke",ex:"Más despacio, por favor."},
+{de:"Ich bin verloren",es:"Estoy perdido",cat:"ausdruecke",ex:"Perdón, estoy perdido."},
+{de:"Wo ist die Toilette?",es:"¿Dónde está el baño?",cat:"ausdruecke",ex:"Perdone, ¿dónde está el baño?"},
+{de:"Haben Sie...?",es:"¿Tiene...?",cat:"ausdruecke",ex:"¿Tiene una mesa libre?"},
+{de:"Es gibt...",es:"Hay...",cat:"ausdruecke",ex:"Hay un restaurante cerca."},
+// -- Farben --
+{de:"rot",es:"rojo",cat:"farben",ex:"Un coche rojo."},
+{de:"blau",es:"azul",cat:"farben",ex:"El cielo azul."},
+{de:"gruen",es:"verde",cat:"farben",ex:"Los árboles verdes."},
+{de:"gelb",es:"amarillo",cat:"farben",ex:"Un vestido amarillo."},
+{de:"schwarz",es:"negro",cat:"farben",ex:"Un gato negro."},
+{de:"weiss",es:"blanco",cat:"farben",ex:"La pared blanca."},
+{de:"grau",es:"gris",cat:"farben",ex:"Un día gris."},
+{de:"braun",es:"marrón",cat:"farben",ex:"Zapatos marrones."},
+{de:"orange",es:"naranja",cat:"farben",ex:"Zumo de naranja."},
+{de:"rosa",es:"rosa",cat:"farben",ex:"Flores rosas."},
+// -- Bildung & Freizeit --
+{de:"die Schule",es:"la escuela",cat:"bildung",ex:"Los niños van a la escuela."},
+{de:"die Universitaet",es:"la universidad",cat:"bildung",ex:"Estudié en la universidad."},
+{de:"die Klasse",es:"la clase",cat:"bildung",ex:"La clase empieza a las nueve."},
+{de:"der Lehrer",es:"el profesor",cat:"bildung",ex:"El profesor explica bien."},
+{de:"der Schueler",es:"el estudiante",cat:"bildung",ex:"Soy estudiante."},
+{de:"die Sprache",es:"el idioma",cat:"bildung",ex:"Hablo tres idiomas."},
+{de:"das Wort",es:"la palabra",cat:"bildung",ex:"No conozco esta palabra."},
+{de:"der Satz",es:"la frase",cat:"bildung",ex:"Repite la frase."},
+{de:"die Musik",es:"la música",cat:"bildung",ex:"Me gusta la música."},
+{de:"der Film",es:"la película",cat:"bildung",ex:"Vamos a ver una película."},
+{de:"das Spiel",es:"el juego",cat:"bildung",ex:"Es un juego divertido."},
+{de:"der Sport",es:"el deporte",cat:"bildung",ex:"Hago deporte."},
+{de:"der Fussball",es:"el fútbol",cat:"bildung",ex:"Juego al fútbol."},
+{de:"das Foto",es:"la foto",cat:"bildung",ex:"¿Puedo tomar una foto?"},
+{de:"die Ferien",es:"las vacaciones",cat:"bildung",ex:"Estoy de vacaciones."},
+{de:"die Reise",es:"el viaje",cat:"bildung",ex:"Buen viaje."},
+{de:"die Party",es:"la fiesta",cat:"bildung",ex:"Vamos a una fiesta."},
+{de:"die Geschichte",es:"la historia",cat:"bildung",ex:"Una historia interesante."},
+{de:"die Kunst",es:"el arte",cat:"bildung",ex:"Me gusta el arte."},
+{de:"die Kultur",es:"la cultura",cat:"bildung",ex:"La cultura española."},
+];
+
+// ============================================================
+// CONVERSATION DIALOGUES — real Barcelona situations
+// Each has steps: NPC speaks, user picks from 3 options
+// ============================================================
+const DIALOGUES=[
+{title:"Im Restaurant bestellen",desc:"Du bist in einem Restaurant in Barcelona.",icon:"&#127869;",steps:[
+  {npc:"Camarero",npcEs:"Buenas tardes. ¿Mesa para cuántos?",npcDe:"Guten Tag. Tisch fuer wie viele?",
+   prompt:"Sag: Fuer zwei, bitte.",
+   options:[{es:"Para dos, por favor.",de:"Fuer zwei, bitte.",correct:true},{es:"Soy de Alemania.",de:"Ich bin aus Deutschland.",correct:false},{es:"No entiendo.",de:"Ich verstehe nicht.",correct:false}]},
+  {npc:"Camarero",npcEs:"Perfecto. Aquí tienen la carta. ¿Quieren algo de beber?",npcDe:"Perfekt. Hier ist die Speisekarte. Moechten Sie etwas trinken?",
+   prompt:"Bestelle ein Wasser und ein Bier.",
+   options:[{es:"Un agua y una cerveza, por favor.",de:"Ein Wasser und ein Bier, bitte.",correct:true},{es:"La cuenta, por favor.",de:"Die Rechnung, bitte.",correct:false},{es:"¿Dónde está el baño?",de:"Wo ist die Toilette?",correct:false}]},
+  {npc:"Camarero",npcEs:"¿Ya saben qué van a comer?",npcDe:"Wissen Sie schon, was Sie essen moechten?",
+   prompt:"Frag nach dem Tagesgericht.",
+   options:[{es:"¿Cuál es el plato del día?",de:"Was ist das Tagesgericht?",correct:true},{es:"Quiero pagar.",de:"Ich moechte bezahlen.",correct:false},{es:"No tengo hambre.",de:"Ich habe keinen Hunger.",correct:false}]},
+  {npc:"Camarero",npcEs:"Hoy tenemos paella de marisco. Está muy rica.",npcDe:"Heute haben wir Meeresfruechte-Paella. Die ist sehr lecker.",
+   prompt:"Sag, dass du die Paella nehmen moechtest.",
+   options:[{es:"Perfecto, la paella para mí.",de:"Perfekt, die Paella fuer mich.",correct:true},{es:"No me gusta el pescado.",de:"Ich mag keinen Fisch.",correct:false},{es:"¿Tiene algo vegetariano?",de:"Haben Sie etwas Vegetarisches?",correct:false}]},
+  {npc:"Camarero",npcEs:"Aquí tienen. ¡Buen provecho!",npcDe:"Hier bitte. Guten Appetit!",
+   prompt:"Bedanke dich und sag Guten Appetit.",
+   options:[{es:"Muchas gracias. ¡Buen provecho!",de:"Vielen Dank. Guten Appetit!",correct:true},{es:"Adiós.",de:"Tschuess.",correct:false},{es:"Más despacio, por favor.",de:"Langsamer, bitte.",correct:false}]},
+  {npc:"Camarero",npcEs:"¿Todo bien? ¿Les ha gustado?",npcDe:"Alles gut? Hat es Ihnen geschmeckt?",
+   prompt:"Sag, dass es sehr lecker war und bitte um die Rechnung.",
+   options:[{es:"Sí, estaba muy rico. La cuenta, por favor.",de:"Ja, es war sehr lecker. Die Rechnung, bitte.",correct:true},{es:"No, estaba malo.",de:"Nein, es war schlecht.",correct:false},{es:"Quiero más cerveza.",de:"Ich moechte mehr Bier.",correct:false}]},
+]},
+{title:"Nach dem Weg fragen",desc:"Du suchst die naechste Metro-Station.",icon:"&#128507;",steps:[
+  {npc:"Peatón",npcEs:"¿Sí? ¿En qué puedo ayudarte?",npcDe:"Ja? Wie kann ich dir helfen?",
+   prompt:"Frag hoeflich nach der naechsten Metro-Station.",
+   options:[{es:"Perdona, ¿dónde está la estación de metro más cercana?",de:"Entschuldigung, wo ist die naechste Metro-Station?",correct:true},{es:"¿Cuánto cuesta?",de:"Wie viel kostet das?",correct:false},{es:"Me llamo Matthias.",de:"Ich heisse Matthias.",correct:false}]},
+  {npc:"Peatón",npcEs:"Sigue recto y luego gira a la derecha en la segunda calle.",npcDe:"Geh geradeaus und dann rechts in die zweite Strasse.",
+   prompt:"Frag, ob es weit ist.",
+   options:[{es:"¿Está lejos?",de:"Ist es weit?",correct:true},{es:"No entiendo nada.",de:"Ich verstehe gar nichts.",correct:false},{es:"Quiero un café.",de:"Ich moechte einen Kaffee.",correct:false}]},
+  {npc:"Peatón",npcEs:"No, está a unos cinco minutos andando.",npcDe:"Nein, es sind ungefaehr fuenf Minuten zu Fuss.",
+   prompt:"Bedanke dich herzlich.",
+   options:[{es:"Muchas gracias, muy amable.",de:"Vielen Dank, sehr freundlich.",correct:true},{es:"No me gusta caminar.",de:"Ich gehe nicht gern zu Fuss.",correct:false},{es:"¿Dónde está el baño?",de:"Wo ist die Toilette?",correct:false}]},
+]},
+{title:"Im Supermarkt einkaufen",desc:"Du kaufst Lebensmittel fuer die Woche.",icon:"&#128722;",steps:[
+  {npc:"Cajero",npcEs:"¡Hola! ¿Necesita una bolsa?",npcDe:"Hallo! Brauchen Sie eine Tuete?",
+   prompt:"Sag ja bitte.",
+   options:[{es:"Sí, una bolsa, por favor.",de:"Ja, eine Tuete, bitte.",correct:true},{es:"No hablo español.",de:"Ich spreche kein Spanisch.",correct:false},{es:"¿Dónde está el metro?",de:"Wo ist die U-Bahn?",correct:false}]},
+  {npc:"Cajero",npcEs:"Son quince euros con cincuenta.",npcDe:"Das macht fuenfzehn Euro fuenfzig.",
+   prompt:"Frag, ob du mit Karte bezahlen kannst.",
+   options:[{es:"¿Puedo pagar con tarjeta?",de:"Kann ich mit Karte bezahlen?",correct:true},{es:"Es demasiado caro.",de:"Das ist zu teuer.",correct:false},{es:"No tengo dinero.",de:"Ich habe kein Geld.",correct:false}]},
+  {npc:"Cajero",npcEs:"Sí, claro. Aquí tiene su recibo. ¡Que tenga un buen día!",npcDe:"Ja, natuerlich. Hier Ihre Quittung. Schoenen Tag noch!",
+   prompt:"Bedanke dich und wuensche auch einen schoenen Tag.",
+   options:[{es:"Gracias, igualmente. ¡Hasta luego!",de:"Danke, gleichfalls. Bis spaeter!",correct:true},{es:"Adiós, buenas noches.",de:"Tschuess, gute Nacht.",correct:false},{es:"¿Cuánto cuesta?",de:"Wie viel kostet das?",correct:false}]},
+]},
+{title:"Sich vorstellen auf einer Party",desc:"Du lernst neue Leute auf einem Brunch kennen.",icon:"&#127881;",steps:[
+  {npc:"María",npcEs:"¡Hola! No te he visto antes por aquí. ¿Cómo te llamas?",npcDe:"Hallo! Ich habe dich hier noch nie gesehen. Wie heisst du?",
+   prompt:"Stell dich vor.",
+   options:[{es:"¡Hola! Me llamo Matthias. Encantado.",de:"Hallo! Ich heisse Matthias. Freut mich.",correct:true},{es:"No entiendo.",de:"Ich verstehe nicht.",correct:false},{es:"La cuenta, por favor.",de:"Die Rechnung, bitte.",correct:false}]},
+  {npc:"María",npcEs:"Encantada, Matthias. ¿De dónde eres?",npcDe:"Freut mich, Matthias. Woher kommst du?",
+   prompt:"Sag, dass du aus Deutschland kommst aber in Barcelona lebst.",
+   options:[{es:"Soy de Alemania, pero vivo aquí en Barcelona.",de:"Ich bin aus Deutschland, aber ich lebe hier in Barcelona.",correct:true},{es:"Soy de Barcelona.",de:"Ich bin aus Barcelona.",correct:false},{es:"No sé.",de:"Ich weiss nicht.",correct:false}]},
+  {npc:"María",npcEs:"¡Qué bien! ¿Y a qué te dedicas?",npcDe:"Wie schoen! Und was machst du beruflich?",
+   prompt:"Erzaehl von deinem Beruf.",
+   options:[{es:"Trabajo en marketing digital, especializado en publicidad online.",de:"Ich arbeite im digitalen Marketing, spezialisiert auf Online-Werbung.",correct:true},{es:"No trabajo.",de:"Ich arbeite nicht.",correct:false},{es:"¿Dónde está el baño?",de:"Wo ist die Toilette?",correct:false}]},
+  {npc:"María",npcEs:"¡Interesante! ¿Te gusta vivir en Barcelona?",npcDe:"Interessant! Gefaellt es dir in Barcelona zu leben?",
+   prompt:"Sag, dass du Barcelona liebst und erklaere warum.",
+   options:[{es:"¡Me encanta! El clima, la comida y la gente son fantásticos.",de:"Ich liebe es! Das Klima, das Essen und die Leute sind fantastisch.",correct:true},{es:"No, no me gusta.",de:"Nein, es gefaellt mir nicht.",correct:false},{es:"Hace mucho frío.",de:"Es ist sehr kalt.",correct:false}]},
+  {npc:"María",npcEs:"Totalmente de acuerdo. Oye, ¿me das tu número? Podemos quedar algún día.",npcDe:"Voellig einverstanden. Hey, gibst du mir deine Nummer? Wir koennen uns mal treffen.",
+   prompt:"Sag ja und schlage einen Kaffee vor.",
+   options:[{es:"¡Claro! Podemos tomar un café la semana que viene.",de:"Klar! Wir koennen naechste Woche einen Kaffee trinken.",correct:true},{es:"No tengo teléfono.",de:"Ich habe kein Telefon.",correct:false},{es:"Adiós.",de:"Tschuess.",correct:false}]},
+]},
+{title:"Beim Arzt",desc:"Du hast Kopfschmerzen und gehst zum Arzt.",icon:"&#129657;",steps:[
+  {npc:"Doctora",npcEs:"Buenos días. ¿Qué le ocurre?",npcDe:"Guten Morgen. Was fehlt Ihnen?",
+   prompt:"Erklaere deine Kopfschmerzen.",
+   options:[{es:"Buenos días. Me duele mucho la cabeza desde hace dos días.",de:"Guten Morgen. Ich habe seit zwei Tagen starke Kopfschmerzen.",correct:true},{es:"Quiero una cerveza.",de:"Ich moechte ein Bier.",correct:false},{es:"Estoy bien, gracias.",de:"Mir geht es gut, danke.",correct:false}]},
+  {npc:"Doctora",npcEs:"¿Tiene fiebre o algún otro síntoma?",npcDe:"Haben Sie Fieber oder andere Symptome?",
+   prompt:"Sag, dass du kein Fieber hast aber muede bist.",
+   options:[{es:"No tengo fiebre, pero estoy muy cansado.",de:"Ich habe kein Fieber, aber ich bin sehr muede.",correct:true},{es:"Sí, tengo mucha hambre.",de:"Ja, ich habe grossen Hunger.",correct:false},{es:"No entiendo la pregunta.",de:"Ich verstehe die Frage nicht.",correct:false}]},
+  {npc:"Doctora",npcEs:"Tome este medicamento dos veces al día. Si no mejora en tres días, vuelva.",npcDe:"Nehmen Sie dieses Medikament zweimal taeglich. Wenn es in drei Tagen nicht besser wird, kommen Sie wieder.",
+   prompt:"Bedanke dich und verabschiede dich.",
+   options:[{es:"Muchas gracias, doctora. Hasta luego.",de:"Vielen Dank, Frau Doktor. Auf Wiedersehen.",correct:true},{es:"¿Cuánto cuesta?",de:"Wie viel kostet das?",correct:false},{es:"No quiero.",de:"Ich will nicht.",correct:false}]},
+]},
+{title:"Ein Taxi nehmen",desc:"Du brauchst ein Taxi zum Flughafen.",icon:"&#128661;",steps:[
+  {npc:"Taxista",npcEs:"¡Hola! ¿A dónde le llevo?",npcDe:"Hallo! Wohin soll ich Sie bringen?",
+   prompt:"Sag, dass du zum Flughafen musst.",
+   options:[{es:"Al aeropuerto, por favor.",de:"Zum Flughafen, bitte.",correct:true},{es:"A la playa.",de:"Zum Strand.",correct:false},{es:"No sé dónde voy.",de:"Ich weiss nicht, wohin ich fahre.",correct:false}]},
+  {npc:"Taxista",npcEs:"Vale. ¿Tiene prisa? Hay un poco de tráfico.",npcDe:"OK. Haben Sie es eilig? Es gibt etwas Verkehr.",
+   prompt:"Sag, dass dein Flug in zwei Stunden geht.",
+   options:[{es:"Sí, mi vuelo sale en dos horas.",de:"Ja, mein Flug geht in zwei Stunden.",correct:true},{es:"No tengo dinero.",de:"Ich habe kein Geld.",correct:false},{es:"Me da igual.",de:"Ist mir egal.",correct:false}]},
+  {npc:"Taxista",npcEs:"No se preocupe, llegaremos a tiempo. Son veinticinco euros.",npcDe:"Keine Sorge, wir kommen rechtzeitig an. Das macht fuenfundzwanzig Euro.",
+   prompt:"Bezahle und bedanke dich.",
+   options:[{es:"Aquí tiene. Muchas gracias, buen día.",de:"Hier bitte. Vielen Dank, schoenen Tag.",correct:true},{es:"Es demasiado caro.",de:"Das ist zu teuer.",correct:false},{es:"¿Acepta criptomonedas?",de:"Akzeptieren Sie Krypto?",correct:false}]},
+]},
+{title:"Im Café bestellen",desc:"Du arbeitest remote aus einem Café.",icon:"&#9749;",steps:[
+  {npc:"Barista",npcEs:"¡Buenos días! ¿Qué te pongo?",npcDe:"Guten Morgen! Was darf es sein?",
+   prompt:"Bestelle einen Kaffee mit Milch.",
+   options:[{es:"Un café con leche, por favor.",de:"Einen Kaffee mit Milch, bitte.",correct:true},{es:"Una cerveza grande.",de:"Ein grosses Bier.",correct:false},{es:"Nada, gracias.",de:"Nichts, danke.",correct:false}]},
+  {npc:"Barista",npcEs:"¿Para tomar aquí o para llevar?",npcDe:"Zum Hier-trinken oder zum Mitnehmen?",
+   prompt:"Sag, dass du hier bleiben moechtest.",
+   options:[{es:"Para tomar aquí, por favor.",de:"Zum Hier-trinken, bitte.",correct:true},{es:"Para llevar.",de:"Zum Mitnehmen.",correct:false},{es:"No entiendo.",de:"Ich verstehe nicht.",correct:false}]},
+  {npc:"Barista",npcEs:"¿Quieres algo más? Tenemos unos cruasanes muy buenos.",npcDe:"Moechtest du noch etwas? Wir haben sehr gute Croissants.",
+   prompt:"Nimm ein Croissant dazu.",
+   options:[{es:"Sí, un cruasán también. ¿Cuánto es todo?",de:"Ja, ein Croissant auch. Was macht das zusammen?",correct:true},{es:"No tengo hambre.",de:"Ich habe keinen Hunger.",correct:false},{es:"¿Tiene wifi?",de:"Haben Sie WLAN?",correct:false}]},
+  {npc:"Barista",npcEs:"Son cuatro euros con veinte. ¿Necesitas la contraseña del wifi?",npcDe:"Das macht vier Euro zwanzig. Brauchst du das WLAN-Passwort?",
+   prompt:"Sag ja bitte und bedanke dich.",
+   options:[{es:"Sí, por favor. Muchas gracias.",de:"Ja, bitte. Vielen Dank.",correct:true},{es:"No necesito wifi.",de:"Ich brauche kein WLAN.",correct:false},{es:"Es muy caro.",de:"Das ist sehr teuer.",correct:false}]},
+]},
+{title:"Eine Wohnung besichtigen",desc:"Du schaust dir eine Wohnung in Barcelona an.",icon:"&#127968;",steps:[
+  {npc:"Propietario",npcEs:"Hola, pasa. Esta es la habitación principal.",npcDe:"Hallo, komm rein. Das ist das Hauptzimmer.",
+   prompt:"Frag, wie viel die Miete kostet.",
+   options:[{es:"Gracias. ¿Cuánto es el alquiler al mes?",de:"Danke. Wie viel ist die Miete pro Monat?",correct:true},{es:"No me gusta.",de:"Gefaellt mir nicht.",correct:false},{es:"¿Dónde está el metro?",de:"Wo ist die U-Bahn?",correct:false}]},
+  {npc:"Propietario",npcEs:"Son novecientos euros al mes, con gastos incluidos.",npcDe:"Neunhundert Euro im Monat, Nebenkosten inklusive.",
+   prompt:"Frag, ob Haustiere erlaubt sind.",
+   options:[{es:"¿Se admiten mascotas?",de:"Sind Haustiere erlaubt?",correct:true},{es:"Es demasiado caro.",de:"Das ist zu teuer.",correct:false},{es:"Quiero comprar el piso.",de:"Ich moechte die Wohnung kaufen.",correct:false}]},
+  {npc:"Propietario",npcEs:"Sí, sin problema. ¿Cuándo querrías mudarte?",npcDe:"Ja, kein Problem. Wann moechtest du einziehen?",
+   prompt:"Sag, dass du naechsten Monat einziehen moechtest.",
+   options:[{es:"Me gustaría mudarme el mes que viene, si es posible.",de:"Ich moechte naechsten Monat einziehen, wenn moeglich.",correct:true},{es:"Ahora mismo.",de:"Sofort.",correct:false},{es:"No estoy seguro.",de:"Ich bin mir nicht sicher.",correct:false}]},
+]},
+];
+
+// ============================================================
+// VERB CONJUGATIONS — 20 most important verbs, presente
+// ============================================================
+const CONJUGATIONS=[
+{inf:"ser",de:"sein",forms:["soy","eres","es","somos","sois","son"]},
+{inf:"estar",de:"sein (Zustand)",forms:["estoy","estás","está","estamos","estáis","están"]},
+{inf:"tener",de:"haben",forms:["tengo","tienes","tiene","tenemos","tenéis","tienen"]},
+{inf:"hacer",de:"machen",forms:["hago","haces","hace","hacemos","hacéis","hacen"]},
+{inf:"ir",de:"gehen",forms:["voy","vas","va","vamos","vais","van"]},
+{inf:"poder",de:"koennen",forms:["puedo","puedes","puede","podemos","podéis","pueden"]},
+{inf:"querer",de:"wollen",forms:["quiero","quieres","quiere","queremos","queréis","quieren"]},
+{inf:"saber",de:"wissen",forms:["sé","sabes","sabe","sabemos","sabéis","saben"]},
+{inf:"decir",de:"sagen",forms:["digo","dices","dice","decimos","decís","dicen"]},
+{inf:"venir",de:"kommen",forms:["vengo","vienes","viene","venimos","venís","vienen"]},
+{inf:"hablar",de:"sprechen",forms:["hablo","hablas","habla","hablamos","habláis","hablan"]},
+{inf:"comer",de:"essen",forms:["como","comes","come","comemos","coméis","comen"]},
+{inf:"vivir",de:"leben",forms:["vivo","vives","vive","vivimos","vivís","viven"]},
+{inf:"dar",de:"geben",forms:["doy","das","da","damos","dais","dan"]},
+{inf:"ver",de:"sehen",forms:["veo","ves","ve","vemos","veis","ven"]},
+{inf:"poner",de:"stellen",forms:["pongo","pones","pone","ponemos","ponéis","ponen"]},
+{inf:"salir",de:"rausgehen",forms:["salgo","sales","sale","salimos","salís","salen"]},
+{inf:"conocer",de:"kennen",forms:["conozco","conoces","conoce","conocemos","conocéis","conocen"]},
+{inf:"pensar",de:"denken",forms:["pienso","piensas","piensa","pensamos","pensáis","piensan"]},
+{inf:"dormir",de:"schlafen",forms:["duermo","duermes","duerme","dormimos","dormís","duermen"]},
+];
+const PRONOUNS=["yo","tú","él/ella","nosotros","vosotros","ellos/ellas"];
+
+// ============================================================
+// SENTENCE BUILDER DATA
+// ============================================================
+const SENTENCES=[
+{de:"Ich lebe in Barcelona.",es:["Yo","vivo","en","Barcelona"],extra:["como","casa","soy"]},
+{de:"Wo ist die naechste Apotheke?",es:["¿Dónde","está","la","farmacia","más","cercana?"],extra:["quiero","tengo","buena"]},
+{de:"Ich moechte einen Kaffee mit Milch.",es:["Me","gustaría","un","café","con","leche"],extra:["sin","para","dos"]},
+{de:"Wie viel kostet das?",es:["¿Cuánto","cuesta","esto?"],extra:["quiero","tengo","soy","puedo"]},
+{de:"Ich bin aus Deutschland.",es:["Soy","de","Alemania"],extra:["en","vivo","estoy","para"]},
+{de:"Kannst du mir helfen?",es:["¿Puedes","ayudarme?"],extra:["quiero","tengo","soy","como","dónde"]},
+{de:"Ich spreche ein wenig Spanisch.",es:["Hablo","un","poco","de","español"],extra:["mucho","con","para","soy"]},
+{de:"Er arbeitet im Buero.",es:["Él","trabaja","en","la","oficina"],extra:["come","vive","casa","playa"]},
+{de:"Wir gehen morgen an den Strand.",es:["Mañana","vamos","a","la","playa"],extra:["ayer","como","casa","en"]},
+{de:"Mir gefaellt die spanische Kultur.",es:["Me","gusta","la","cultura","española"],extra:["no","como","quiero","vivo"]},
+{de:"Meine Familie lebt in Deutschland.",es:["Mi","familia","vive","en","Alemania"],extra:["trabaja","come","Barcelona","casa"]},
+{de:"Ich muss morgen frueh aufstehen.",es:["Tengo","que","levantarme","temprano","mañana"],extra:["quiero","puedo","ayer","hoy"]},
+{de:"Entschuldigung, wo ist das Bad?",es:["Perdón,","¿dónde","está","el","baño?"],extra:["cuánto","quiero","tengo","cuesta"]},
+{de:"Die Rechnung bitte.",es:["La","cuenta,","por","favor"],extra:["mesa","carta","quiero","café"]},
+{de:"Wir sehen uns naechste Woche.",es:["Nos","vemos","la","semana","que","viene"],extra:["hoy","ayer","como","bien"]},
+];
+
+// ============================================================
+// CATEGORY METADATA
+// ============================================================
+const CATEGORIES={
+  saludos:{name:"Begruessungen",icon:"&#128075;"},pronombres:{name:"Pronomen",icon:"&#128100;"},
+  verbos:{name:"Verben",icon:"&#9889;"},numeros:{name:"Zahlen & Zeit",icon:"&#128290;"},
+  familia:{name:"Familie & Leute",icon:"&#128106;"},comida:{name:"Essen & Trinken",icon:"&#127869;"},
+  casa:{name:"Haus & Objekte",icon:"&#127968;"},ciudad:{name:"Stadt & Transport",icon:"&#127961;"},
+  trabajo:{name:"Arbeit & Business",icon:"&#128188;"},adjetivos:{name:"Adjektive",icon:"&#127912;"},
+  adverbios:{name:"Adverbien",icon:"&#128279;"},preguntas:{name:"Fragewoerter",icon:"&#10067;"},
+  cuerpo:{name:"Koerper",icon:"&#128170;"},naturaleza:{name:"Natur & Wetter",icon:"&#127795;"},
+  emociones:{name:"Gefuehle",icon:"&#128150;"},ausdruecke:{name:"Ausdruecke",icon:"&#128172;"},
+  farben:{name:"Farben",icon:"&#127752;"},bildung:{name:"Bildung & Freizeit",icon:"&#127891;"},
+};
+
+// ============================================================
+// ACHIEVEMENTS
+// ============================================================
+const ACHIEVEMENT_DEFS=[
+  {id:"first",name:"Erster Schritt",icon:"&#127947;",check:s=>s.learned>=1},
+  {id:"ten",name:"Zehn!",icon:"&#128293;",check:s=>s.learned>=10},
+  {id:"fifty",name:"Halbzeit",icon:"&#127942;",check:s=>s.learned>=50},
+  {id:"hundred",name:"Centenario",icon:"&#127881;",check:s=>s.learned>=100},
+  {id:"all",name:"Completo!",icon:"&#128081;",check:s=>s.learned>=500},
+  {id:"streak3",name:"3-Tage-Streak",icon:"&#128165;",check:s=>s.streak>=3},
+  {id:"streak7",name:"Wochenkrieger",icon:"&#9876;",check:s=>s.streak>=7},
+  {id:"streak30",name:"Monatsmeister",icon:"&#127775;",check:s=>s.streak>=30},
+  {id:"master10",name:"10 gemeistert",icon:"&#128142;",check:s=>s.mastered>=10},
+  {id:"sprint50",name:"Sprint-Star",icon:"&#9889;",check:s=>s.bestSprint>=50},
+  {id:"conv5",name:"Plauderer",icon:"&#128172;",check:s=>(s.convsCompleted||0)>=5},
+  {id:"conv20",name:"Konversationsprofi",icon:"&#127908;",check:s=>(s.convsCompleted||0)>=20},
+  {id:"conj5",name:"Konjugator",icon:"&#128300;",check:s=>(s.conjCompleted||0)>=5},
+  {id:"xp1000",name:"XP-Jaeger",icon:"&#128176;",check:s=>s.totalXP>=1000},
+  {id:"sessions20",name:"Stammgast",icon:"&#127793;",check:s=>s.sessions>=20},
+];
+
+// ============================================================
+// STATE — SM-2 SPACED REPETITION
+// ============================================================
+let state;
+const DEFAULT_STATE={
+  wordProgress:{}, // idx: {interval, ease, nextReview, level}
+  xp:0,totalXP:0,level:1,streak:0,lastActiveDate:null,
+  dailyDone:0,dailyDate:null,sessions:0,
+  totalCorrect:0,totalAnswered:0,
+  bestSprint:0,perfectQuiz:false,
+  convsCompleted:0,conjCompleted:0,
+  achievements:[],
+  mistakeBank:[],
+  firstSessionDate:null,
+};
+
+function loadState(){
+  try{const s=localStorage.getItem('vamos_state_v2');state=s?{...DEFAULT_STATE,...JSON.parse(s)}:{...DEFAULT_STATE}}
+  catch(e){state={...DEFAULT_STATE}}
+  const today=getToday();
+  if(state.lastActiveDate&&daysBetween(state.lastActiveDate,today)>1)state.streak=0;
+  if(state.dailyDate!==today){state.dailyDone=0;state.dailyDate=today}
+}
+function saveState(){localStorage.setItem('vamos_state_v2',JSON.stringify(state))}
+function getToday(){return new Date().toISOString().slice(0,10)}
+function daysBetween(a,b){return Math.floor((new Date(b)-new Date(a))/86400000)}
+
+// SM-2 Spaced Repetition
+function getWordSRS(idx){
+  return state.wordProgress[idx]||{interval:0,ease:2.5,nextReview:0,level:0,reps:0};
+}
+function rateSRS(idx,quality){ // quality: 0=again,1=hard,2=good,3=easy
+  let p=getWordSRS(idx);
+  if(quality<2){
+    p.interval=1;p.reps=0;
+    if(quality===0){p.ease=Math.max(1.3,p.ease-0.2);if(p.level>0)p.level--}
+  }else{
+    if(p.reps===0)p.interval=1;
+    else if(p.reps===1)p.interval=3;
+    else p.interval=Math.round(p.interval*p.ease);
+    p.reps++;
+    p.ease+=quality===3?0.15:0;
+    p.ease=Math.max(1.3,p.ease);
+    if(p.reps>=2&&p.level<4)p.level=Math.min(4,p.level+1);
+  }
+  p.nextReview=Date.now()+p.interval*86400000;
+  state.wordProgress[idx]=p;
+}
+function getDueWords(){
+  const now=Date.now();
+  const due=[];
+  for(let i=0;i<WORDS.length;i++){
+    const p=state.wordProgress[i];
+    if(!p||p.nextReview<=now)due.push(i);
+  }
+  return due;
+}
+function getIntervalText(days){
+  if(days<1)return"<1T";if(days===1)return"1T";if(days<7)return days+"T";
+  if(days<30)return Math.round(days/7)+"W";return Math.round(days/30)+"M";
+}
+function getWordLevel(idx){const p=state.wordProgress[idx];return p?p.level:0}
+function getStats(){
+  const learned=Object.values(state.wordProgress).filter(p=>p.level>=1).length;
+  const mastered=Object.values(state.wordProgress).filter(p=>p.level>=4).length;
+  const acc=state.totalAnswered>0?Math.round(state.totalCorrect/state.totalAnswered*100):0;
+  return{learned,mastered,accuracy:acc,streak:state.streak,sessions:state.sessions,totalXP:state.totalXP||state.xp,bestSprint:state.bestSprint||0,convsCompleted:state.convsCompleted||0,conjCompleted:state.conjCompleted||0};
+}
+function addXP(n){
+  state.xp+=n;state.totalXP=(state.totalXP||0)+n;
+  const nl=Math.floor(state.xp/100)+1;
+  if(nl>state.level){state.level=nl;showLevelUp(nl)}
+}
+function recordActivity(){
+  const today=getToday();
+  if(state.lastActiveDate!==today){
+    state.streak=state.lastActiveDate&&daysBetween(state.lastActiveDate,today)===1?state.streak+1:1;
+    state.lastActiveDate=today;
+  }
+}
+
+// ============================================================
+// UI UTILITIES
+// ============================================================
+function switchTab(t){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+t).classList.add('active');
+  document.getElementById('nav-'+t).classList.add('active');
+  if(t==='home')renderHome();if(t==='words')renderWords();if(t==='profile')renderProfile();
+}
+function goHome(){switchTab('home')}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active')}
+function showToast(m){const t=document.createElement('div');t.className='toast';t.innerHTML=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
+function showLevelUp(l){const o=document.createElement('div');o.className='level-up-overlay';o.innerHTML=`<div class="level-up-card"><div class="level-up-icon">&#127941;</div><h2>Level ${l}!</h2><p>Weiter so!</p><button class="btn-primary" onclick="this.closest('.level-up-overlay').remove()">Weiter</button></div>`;document.body.appendChild(o);spawnConfetti()}
+function spawnConfetti(){const c=document.createElement('div');c.className='confetti-container';const cols=['#e8593c','#f59e0b','#22c55e','#3b82f6','#8b5cf6','#ec4899'];for(let i=0;i<25;i++){const p=document.createElement('div');p.className='confetti-piece';p.style.cssText=`left:${(Math.random()-.5)*200}px;background:${cols[i%cols.length]};animation-delay:${Math.random()*.3}s;animation-duration:${.8+Math.random()*.4}s`;c.appendChild(p)}document.body.appendChild(c);setTimeout(()=>c.remove(),1500)}
+function speak(t){if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=0.85;speechSynthesis.speak(u)}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function norm(s){return s.toLowerCase().replace(/[¿¡!?.,;:'"()…\-]/g,'').replace(/\s+/g,' ').trim()}
+function checkAchievements(){const s=getStats();ACHIEVEMENT_DEFS.forEach(a=>{if(!state.achievements.includes(a.id)&&a.check(s)){state.achievements.push(a.id);showToast(`&#127942; ${a.name}!`);spawnConfetti()}})}
+
+// ============================================================
+// HOME
+// ============================================================
+function renderHome(){
+  const s=getStats();
+  document.getElementById('streak-count').textContent=state.streak;
+  document.getElementById('xp-count').textContent=state.xp;
+  document.getElementById('stat-learned').textContent=s.learned;
+  document.getElementById('stat-mastered').textContent=s.mastered;
+  document.getElementById('stat-accuracy').textContent=s.accuracy+'%';
+  document.getElementById('stat-convs').textContent=s.convsCompleted||0;
+  const pct=Math.min(100,Math.round(state.dailyDone/12*100));
+  document.getElementById('daily-fill').style.width=pct+'%';
+  document.getElementById('daily-done').textContent=state.dailyDone;
+  document.getElementById('daily-text').textContent=pct>=100?'Tagesziel erreicht!':pct>=50?'Gut dabei!':'Los geht\'s!';
+
+  // Daily session recommendation
+  const dsBox=document.getElementById('daily-session-box');
+  if(state.dailyDone<12){
+    dsBox.innerHTML=`<div class="daily-session" onclick="startDailySession()">
+      <h4>&#127919; Empfohlene Session starten</h4>
+      <p>Optimaler Mix: Wiederholen → Uebersetzen → Dialog</p>
+      <div class="ds-steps">
+        <span class="ds-step">&#128218; Review</span>
+        <span class="ds-step">&#128221; Uebersetzen</span>
+        <span class="ds-step">&#128172; Dialog</span>
+      </div>
+    </div>`;
+  }else{dsBox.innerHTML=''}
+
+  // SRS due words
+  const due=getDueWords();
+  const box=document.getElementById('srs-due-box');
+  if(due.length>0){
+    box.innerHTML=`<div class="srs-due" onclick="startSRSReview()"><h4>&#128218; ${due.length} Woerter faellig</h4><p>Jetzt wiederholen fuer maximalen Lernerfolg</p></div>`;
+  }else{box.innerHTML=''}
+
+  // 4-Week Plan
+  document.getElementById('week-plan-box').innerHTML=renderWeekPlan();
+
+  // Mistake bank
+  const mistakeCount=state.mistakeBank?state.mistakeBank.length:0;
+  const mBox=document.getElementById('mistake-box');
+  if(mistakeCount>0){
+    mBox.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0">
+      <span class="mistake-badge" onclick="startMistakeDrill()">&#128308; ${mistakeCount} Fehler zum Wiederholen</span>
+    </div>`;
+  }else{mBox.innerHTML=''}
+
+  // Grammar
+  document.getElementById('grammar-cards').innerHTML=renderGrammar();
+
+  // Categories
+  const list=document.getElementById('cat-list');list.innerHTML='';
+  for(const[key,cat] of Object.entries(CATEGORIES)){
+    const wds=WORDS.map((w,i)=>({w,i})).filter(x=>x.w.cat===key);
+    const learned=wds.filter(x=>getWordLevel(x.i)>=1).length;
+    const p=Math.round(learned/wds.length*100);
+    const item=document.createElement('div');item.className='cat-item';
+    item.onclick=()=>{selectedCategory=key;startMode('learn')};
+    item.innerHTML=`<div class="cat-icon">${cat.icon}</div><div class="cat-info"><div class="cat-name">${cat.name}</div><div class="cat-count">${learned}/${wds.length}</div></div><div class="cat-progress"><div class="cat-progress-fill" style="width:${p}%"></div></div>`;
+    list.appendChild(item);
+  }
+}
+
+// ============================================================
+// SESSION STATE
+// ============================================================
+let sessionWords=[],sessionIdx=0,sessionCorrect=0,sessionWrong=0,sessionXP=0,currentMode='',selectedCategory=null;
+
+function getSessionWords(cat){
+  let pool=WORDS.map((w,i)=>({...w,idx:i}));
+  if(cat)pool=pool.filter(w=>w.cat===cat);
+  const due=pool.filter(w=>{const p=state.wordProgress[w.idx];return !p||p.nextReview<=Date.now()});
+  const review=pool.filter(w=>{const p=state.wordProgress[w.idx];return p&&p.nextReview>Date.now()&&p.level>=1});
+  let selected=[...shuffle(due).slice(0,12),...shuffle(review).slice(0,3)];
+  if(selected.length<5)selected=shuffle(pool).slice(0,15);
+  return shuffle(selected);
+}
+
+function startSRSReview(){
+  currentMode='learn';selectedCategory=null;
+  const due=getDueWords();
+  sessionWords=shuffle(due.slice(0,20)).map(i=>({...WORDS[i],idx:i}));
+  sessionIdx=0;sessionCorrect=0;sessionWrong=0;sessionXP=0;
+  state.sessions++;saveState();startLearn();
+}
+
+function startMode(mode){
+  currentMode=mode;
+  if(mode!=='conv'&&mode!=='conj'&&mode!=='build'&&mode!=='cloze')selectedCategory=selectedCategory||null;
+  sessionIdx=0;sessionCorrect=0;sessionWrong=0;sessionXP=0;
+  state.sessions++;saveState();
+  if(mode==='learn'){sessionWords=getSessionWords(selectedCategory);startLearn()}
+  else if(mode==='quiz'){sessionWords=getSessionWords(null);startQuiz()}
+  else if(mode==='write'){sessionWords=getSessionWords(null);startWrite()}
+  else if(mode==='sprint')startSprint();
+  else if(mode==='conv')startConversation();
+  else if(mode==='cloze')startCloze();
+  else if(mode==='build')startBuild();
+  else if(mode==='conj')startConjugation();
+  else if(mode==='translate')startTranslate();
+  else if(mode==='listen')startListen();
+  selectedCategory=null;
+}
+
+// ============================================================
+// FLASHCARDS (SRS)
+// ============================================================
+function startLearn(){showScreen('learn');document.getElementById('learn-title').textContent=selectedCategory?CATEGORIES[selectedCategory].name:'Karteikarten';showFlashcard()}
+
+function showFlashcard(){
+  if(sessionIdx>=sessionWords.length){showResults();return}
+  const w=sessionWords[sessionIdx];const d2e=Math.random()>.3;
+  document.getElementById('learn-counter').textContent=`${sessionIdx+1}/${sessionWords.length}`;
+  document.getElementById('learn-progress').style.width=(sessionIdx/sessionWords.length*100)+'%';
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('rating-btns').style.display='none';
+  document.getElementById('fc-front-lang').textContent=d2e?'DEUTSCH':'ESPANOL';
+  document.getElementById('fc-front-word').textContent=d2e?w.de:w.es;
+  document.getElementById('fc-front-example').textContent='';
+  document.getElementById('fc-back-lang').textContent=d2e?'ESPANOL':'DEUTSCH';
+  document.getElementById('fc-back-word').textContent=d2e?w.es:w.de;
+  document.getElementById('fc-back-example').textContent=w.ex;
+  const srs=getWordSRS(w.idx);
+  const intervals=[1,Math.max(1,Math.round(srs.interval*0.5)),Math.round(Math.max(1,srs.interval)*srs.ease),Math.round(Math.max(1,srs.interval)*srs.ease*1.3)];
+  document.getElementById('ri-0').textContent=getIntervalText(intervals[0]);
+  document.getElementById('ri-1').textContent=getIntervalText(intervals[1]);
+  document.getElementById('ri-2').textContent=getIntervalText(intervals[2]);
+  document.getElementById('ri-3').textContent=getIntervalText(intervals[3]);
+}
+
+function flipCard(){
+  const fc=document.getElementById('flashcard');
+  if(!fc.classList.contains('flipped')){fc.classList.add('flipped');document.getElementById('rating-btns').style.display='flex';speak(sessionWords[sessionIdx].es)}
+}
+
+function rateCard(q){
+  const w=sessionWords[sessionIdx];state.totalAnswered++;
+  if(q>=2){sessionCorrect++;state.totalCorrect++;const xp=q===3?15:10;sessionXP+=xp;addXP(xp);state.dailyDone++}
+  else{sessionWrong++;if(q===0)sessionWords.push(w)}
+  rateSRS(w.idx,q);sessionIdx++;saveState();checkAchievements();showFlashcard();
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function startQuiz(){showScreen('quiz');showQuizQ()}
+function showQuizQ(){
+  if(sessionIdx>=sessionWords.length){showResults();return}
+  const w=sessionWords[sessionIdx];const d2e=Math.random()>.5;
+  document.getElementById('quiz-counter').textContent=`${sessionIdx+1}/${sessionWords.length}`;
+  document.getElementById('quiz-progress').style.width=(sessionIdx/sessionWords.length*100)+'%';
+  document.getElementById('quiz-direction').textContent=d2e?'Deutsch → Spanisch':'Spanisch → Deutsch';
+  document.getElementById('quiz-word').textContent=d2e?w.de:w.es;
+  document.getElementById('quiz-ctx').textContent=w.ex;
+  const correct=d2e?w.es:w.de;let opts=[correct];
+  const pool=WORDS.filter(x=>x!==WORDS[w.idx]);
+  shuffle(pool).forEach(p=>{if(opts.length<4){const o=d2e?p.es:p.de;if(!opts.includes(o))opts.push(o)}});
+  opts=shuffle(opts);
+  document.getElementById('quiz-options').innerHTML=opts.map(o=>`<button class="quiz-option" onclick="quizPick(this,'${o.replace(/'/g,"\\'")}','${correct.replace(/'/g,"\\'")}')">${o}</button>`).join('');
+}
+
+function quizPick(btn,sel,cor){
+  document.querySelectorAll('.quiz-option').forEach(o=>o.disabled=true);
+  state.totalAnswered++;
+  if(sel===cor){btn.classList.add('correct');sessionCorrect++;state.totalCorrect++;addXP(10);sessionXP+=10;rateSRS(sessionWords[sessionIdx].idx,2);state.dailyDone++;speak(sessionWords[sessionIdx].es)}
+  else{btn.classList.add('wrong');sessionWrong++;document.querySelectorAll('.quiz-option').forEach(o=>{if(o.textContent===cor)o.classList.add('reveal')});rateSRS(sessionWords[sessionIdx].idx,0)}
+  sessionIdx++;saveState();checkAchievements();setTimeout(showQuizQ,1200);
+}
+
+// ============================================================
+// WRITE
+// ============================================================
+function startWrite(){showScreen('write');showWriteQ()}
+function showWriteQ(){
+  if(sessionIdx>=sessionWords.length){showResults();return}
+  const w=sessionWords[sessionIdx];const d2e=Math.random()>.4;
+  document.getElementById('write-counter').textContent=`${sessionIdx+1}/${sessionWords.length}`;
+  document.getElementById('write-progress').style.width=(sessionIdx/sessionWords.length*100)+'%';
+  document.getElementById('write-direction').textContent=d2e?'Deutsch → Spanisch':'Spanisch → Deutsch';
+  document.getElementById('write-word').textContent=d2e?w.de:w.es;
+  const inp=document.getElementById('write-input');inp.value='';inp.className='write-input';inp.disabled=false;
+  inp.dataset.correct=d2e?w.es:w.de;
+  document.getElementById('write-submit').disabled=false;
+  document.getElementById('write-feedback').innerHTML='';
+  setTimeout(()=>inp.focus(),100);
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('screen-write').classList.contains('active')){const i=document.getElementById('write-input');if(!i.disabled)checkWriteAnswer()}});
+
+function checkWriteAnswer(){
+  const inp=document.getElementById('write-input');const correct=inp.dataset.correct;const answer=inp.value.trim();
+  if(!answer)return;inp.disabled=true;document.getElementById('write-submit').disabled=true;state.totalAnswered++;
+  if(norm(answer)===norm(correct)){
+    inp.className='write-input correct';sessionCorrect++;state.totalCorrect++;addXP(15);sessionXP+=15;
+    rateSRS(sessionWords[sessionIdx].idx,2);state.dailyDone++;speak(sessionWords[sessionIdx].es);
+    document.getElementById('write-feedback').innerHTML='<div class="write-answer ok">Richtig! &#127881;</div>';
+  }else{
+    inp.className='write-input wrong';sessionWrong++;rateSRS(sessionWords[sessionIdx].idx,0);
+    document.getElementById('write-feedback').innerHTML=`<div class="write-answer nok">Richtig: <strong>${correct}</strong></div>`;
+  }
+  sessionIdx++;saveState();checkAchievements();setTimeout(showWriteQ,1800);
+}
+
+// ============================================================
+// SPRINT
+// ============================================================
+let sprintTimer=null,sprintTimeLeft=60,sprintScore=0,sprintStreak=0,sprintCorrectMatch;
+function startSprint(){
+  showScreen('sprint');sprintTimeLeft=60;sprintScore=0;sprintStreak=0;sessionCorrect=0;sessionWrong=0;sessionXP=0;
+  showSprintWord();
+  sprintTimer=setInterval(()=>{sprintTimeLeft--;document.getElementById('sprint-time').textContent=sprintTimeLeft;if(sprintTimeLeft<=0)endSprint()},1000);
+}
+function showSprintWord(){
+  const w=WORDS[Math.floor(Math.random()*WORDS.length)];sprintCorrectMatch=Math.random()>.35;
+  document.getElementById('sprint-de').textContent=w.de;
+  document.getElementById('sprint-es').textContent=sprintCorrectMatch?w.es:WORDS[Math.floor(Math.random()*WORDS.length)].es;
+  document.getElementById('sprint-no').className='sprint-btn no';document.getElementById('sprint-yes').className='sprint-btn yes';
+}
+function sprintAnswer(yes){
+  state.totalAnswered++;
+  if(yes===sprintCorrectMatch){sessionCorrect++;state.totalCorrect++;sprintStreak++;const m=sprintStreak>=5?3:sprintStreak>=3?2:1;sprintScore+=m;addXP(5*m);sessionXP+=5*m;state.dailyDone++;
+    document.getElementById(yes?'sprint-yes':'sprint-no').classList.add('flash-correct');
+  }else{sessionWrong++;sprintStreak=0;document.getElementById(yes?'sprint-yes':'sprint-no').classList.add('flash-wrong')}
+  document.getElementById('sprint-score').textContent=sprintScore;document.getElementById('sprint-streak').textContent=sprintStreak;
+  saveState();setTimeout(showSprintWord,300);
+}
+function endSprint(){if(sprintTimer){clearInterval(sprintTimer);sprintTimer=null}if(sprintScore>(state.bestSprint||0))state.bestSprint=sprintScore;saveState();checkAchievements();showResults()}
+
+// ============================================================
+// CONVERSATION MODE
+// ============================================================
+let convDialogue=null,convStep=0,convTotalCorrect=0,convTotalWrong=0;
+
+function startConversation(){
+  showScreen('conv');
+  convDialogue=DIALOGUES[Math.floor(Math.random()*DIALOGUES.length)];
+  convStep=0;convTotalCorrect=0;convTotalWrong=0;
+  document.getElementById('conv-title').textContent=convDialogue.title;
+  renderConvStep();
+}
+
+let convHintShown=false;
+
+function renderConvStep(){
+  if(convStep>=convDialogue.steps.length){
+    state.convsCompleted=(state.convsCompleted||0)+1;
+    const xp=(convTotalCorrect*25);sessionXP=xp;addXP(xp);
+    sessionCorrect=convTotalCorrect;sessionWrong=convTotalWrong;
+    recordActivity();saveState();checkAchievements();showResults();return;
+  }
+  const s=convDialogue.steps[convStep];convHintShown=false;
+  document.getElementById('conv-counter').textContent=`${convStep+1}/${convDialogue.steps.length}`;
+  document.getElementById('conv-progress').style.width=((convStep)/convDialogue.steps.length*100)+'%';
+
+  const correctOpt=s.options.find(o=>o.correct);
+  let html=`<div class="conv-scene-title">${convDialogue.icon} ${convDialogue.title}</div>`;
+  html+=`<div class="conv-messages">`;
+  html+=`<div class="conv-msg other"><div class="conv-speaker">${s.npc}</div>${s.npcEs}<div class="conv-translation">${s.npcDe}</div></div>`;
+  html+=`</div>`;
+  html+=`<div class="conv-prompt">${s.prompt}</div>`;
+  // Free typing input instead of multiple choice
+  html+=`<input type="text" class="conv-type-input" id="conv-input" placeholder="Deine Antwort auf Spanisch..." autocomplete="off" autocapitalize="off">`;
+  html+=`<button class="conv-type-submit" onclick="convSubmitTyped()">Antworten</button>`;
+  html+=`<div class="conv-type-hint" id="conv-hint-btn" onclick="convShowHint()">&#128161; Hinweis zeigen</div>`;
+  html+=`<div id="conv-type-result"></div>`;
+  document.getElementById('conv-scene').innerHTML=html;
+
+  // Focus input and handle Enter
+  setTimeout(()=>{
+    const inp=document.getElementById('conv-input');
+    if(inp){
+      inp.focus();
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter')convSubmitTyped()});
+    }
+  },200);
+}
+
+function convShowHint(){
+  if(convHintShown)return;convHintShown=true;
+  const s=convDialogue.steps[convStep];
+  const correctOpt=s.options.find(o=>o.correct);
+  // Show first 3 words as hint
+  const words=correctOpt.es.split(' ');
+  const hint=words.slice(0,Math.ceil(words.length/2)).join(' ')+'...';
+  document.getElementById('conv-hint-btn').textContent=`Hinweis: "${hint}"`;
+  document.getElementById('conv-hint-btn').style.color='var(--amber)';
+}
+
+function convSubmitTyped(){
+  const inp=document.getElementById('conv-input');
+  if(!inp||inp.disabled)return;
+  const answer=inp.value.trim();
+  if(!answer)return;
+  inp.disabled=true;
+  document.querySelector('.conv-type-submit').disabled=true;
+
+  const s=convDialogue.steps[convStep];
+  const correctOpt=s.options.find(o=>o.correct);
+  const correctEs=correctOpt.es;
+
+  const n=s=>s.toLowerCase().replace(/[¿¡!?.,;:'"()…\-]/g,'').replace(/\s+/g,' ').trim();
+  const userNorm=n(answer);
+  const correctNorm=n(correctEs);
+
+  // Exact or fuzzy match
+  const isExact=userNorm===correctNorm;
+  let isFuzzy=false;
+  if(!isExact){
+    const uw=userNorm.split(' ');const cw=correctNorm.split(' ');
+    const matches=uw.filter(w=>cw.includes(w)).length;
+    isFuzzy=matches/Math.max(cw.length,1)>=0.6&&uw.length>=cw.length-2;
+  }
+
+  const resultDiv=document.getElementById('conv-type-result');
+  if(isExact){
+    inp.classList.add('correct');convTotalCorrect++;speak(correctEs);
+    resultDiv.innerHTML=`<div class="conv-result ok">Perfekt! &#127881;</div>`;
+    // Show as user message
+    const msgs=document.querySelector('.conv-messages');
+    const userMsg=document.createElement('div');userMsg.className='conv-msg user';userMsg.textContent=correctEs;
+    msgs.appendChild(userMsg);
+  }else if(isFuzzy){
+    inp.classList.add('correct');convTotalCorrect++;speak(correctEs);
+    resultDiv.innerHTML=`<div class="conv-result ok">Fast perfekt! &#128077;<strong>Ideal: ${correctEs}</strong></div>`;
+    const msgs=document.querySelector('.conv-messages');
+    const userMsg=document.createElement('div');userMsg.className='conv-msg user';userMsg.textContent=answer;
+    msgs.appendChild(userMsg);
+  }else{
+    inp.classList.add('wrong');convTotalWrong++;
+    speak(correctEs);
+    resultDiv.innerHTML=`<div class="conv-result nok">Richtig waere:<strong>${correctEs}</strong></div>`;
+    // Add to mistake bank
+    addToMistakeBank(correctEs,answer);
+  }
+  convStep++;setTimeout(renderConvStep,2500);
+}
+
+// ============================================================
+// CLOZE / LUECKENTEXT
+// ============================================================
+let clozeItems=[],clozeIdx=0;
+
+function startCloze(){
+  showScreen('cloze');
+  // Generate cloze items from example sentences
+  const pool=shuffle(WORDS.filter(w=>w.ex.includes(w.es.split(' ')[0]))).slice(0,15);
+  clozeItems=pool.map((w,i)=>{
+    const target=w.es;const sentence=w.ex;
+    // Replace the first occurrence of target (or part of it) in the sentence
+    const words=target.split(' ');
+    const blankWord=words[0];
+    const idx=sentence.toLowerCase().indexOf(blankWord.toLowerCase());
+    if(idx===-1)return null;
+    const before=sentence.slice(0,idx);
+    const after=sentence.slice(idx+blankWord.length);
+    // Generate distractors
+    const distractors=shuffle(WORDS.filter(x=>x!==w)).slice(0,3).map(x=>x.es.split(' ')[0]);
+    return{sentence,before,after,blank:blankWord,hint:w.de,distractors:[...distractors,blankWord],wordIdx:WORDS.indexOf(w)};
+  }).filter(Boolean);
+  if(clozeItems.length<5){
+    // Fallback: simpler generation
+    clozeItems=shuffle(WORDS).slice(0,15).map(w=>{
+      const blank=w.es.split(' ')[0];
+      const distractors=shuffle(WORDS.filter(x=>x!==w)).slice(0,3).map(x=>x.es.split(' ')[0]);
+      return{sentence:w.ex,before:w.ex.split(blank)[0]||'',after:w.ex.split(blank).slice(1).join(blank)||'',blank,hint:w.de,distractors:shuffle([...distractors,blank]),wordIdx:WORDS.indexOf(w)};
+    });
+  }
+  clozeIdx=0;sessionCorrect=0;sessionWrong=0;sessionXP=0;renderCloze();
+}
+
+function renderCloze(){
+  if(clozeIdx>=clozeItems.length){showResults();return}
+  const c=clozeItems[clozeIdx];
+  document.getElementById('cloze-counter').textContent=`${clozeIdx+1}/${clozeItems.length}`;
+  document.getElementById('cloze-progress').style.width=(clozeIdx/clozeItems.length*100)+'%';
+  document.getElementById('cloze-sentence').innerHTML=`${c.before}<span class="cloze-blank" id="cloze-blank">___</span>${c.after}`;
+  document.getElementById('cloze-hint').textContent=`Hinweis: ${c.hint}`;
+  document.getElementById('cloze-options').innerHTML=shuffle(c.distractors).map(d=>
+    `<button class="cloze-opt" onclick="clozePick(this,'${d.replace(/'/g,"\\'")}','${c.blank.replace(/'/g,"\\'")}')">${d}</button>`
+  ).join('');
+  document.getElementById('cloze-feedback').innerHTML='';
+}
+
+function clozePick(btn,sel,cor){
+  document.querySelectorAll('.cloze-opt').forEach(b=>{b.disabled=true;b.style.pointerEvents='none'});
+  state.totalAnswered++;
+  const blank=document.getElementById('cloze-blank');
+  if(norm(sel)===norm(cor)){
+    btn.classList.add('correct-opt');blank.textContent=cor;blank.classList.add('filled');
+    sessionCorrect++;state.totalCorrect++;addXP(12);sessionXP+=12;state.dailyDone++;
+    if(clozeItems[clozeIdx].wordIdx>=0)rateSRS(clozeItems[clozeIdx].wordIdx,2);
+    speak(clozeItems[clozeIdx].sentence);
+  }else{
+    btn.classList.add('wrong-opt');blank.textContent=cor;blank.classList.add('wrong-fill');
+    sessionWrong++;
+    document.querySelectorAll('.cloze-opt').forEach(b=>{if(b.textContent===cor)b.classList.add('correct-opt')});
+    if(clozeItems[clozeIdx].wordIdx>=0)rateSRS(clozeItems[clozeIdx].wordIdx,0);
+  }
+  clozeIdx++;saveState();checkAchievements();setTimeout(renderCloze,1500);
+}
+
+// ============================================================
+// SENTENCE BUILDER
+// ============================================================
+let buildItems=[],buildIdx=0,buildSlotWords=[];
+
+function startBuild(){
+  showScreen('build');
+  buildItems=shuffle([...SENTENCES]).slice(0,10);
+  buildIdx=0;sessionCorrect=0;sessionWrong=0;sessionXP=0;renderBuild();
+}
+
+function renderBuild(){
+  if(buildIdx>=buildItems.length){showResults();return}
+  const s=buildItems[buildIdx];buildSlotWords=[];
+  document.getElementById('build-counter').textContent=`${buildIdx+1}/${buildItems.length}`;
+  document.getElementById('build-progress').style.width=(buildIdx/buildItems.length*100)+'%';
+  document.getElementById('sb-target').innerHTML=`<strong>${s.de}</strong>`;
+  document.getElementById('sb-slots').innerHTML='<span style="color:var(--text3);font-size:13px">Tippe die Woerter in der richtigen Reihenfolge</span>';
+  document.getElementById('sb-slots').className='sb-slots';
+  const allWords=shuffle([...s.es,...s.extra]);
+  document.getElementById('sb-bank').innerHTML=allWords.map((w,i)=>
+    `<button class="sb-word" data-word="${w}" data-idx="${i}" onclick="toggleBuildWord(this)">${w}</button>`
+  ).join('');
+  document.getElementById('sb-check').disabled=false;
+  document.getElementById('sb-feedback').innerHTML='';
+}
+
+function toggleBuildWord(btn){
+  const w=btn.dataset.word;
+  if(btn.classList.contains('in-slot')){
+    btn.classList.remove('in-slot');
+    buildSlotWords=buildSlotWords.filter(x=>x.idx!==btn.dataset.idx);
+  }else{
+    btn.classList.add('in-slot');
+    buildSlotWords.push({word:w,idx:btn.dataset.idx});
+  }
+  // Render slots
+  const slots=document.getElementById('sb-slots');
+  if(buildSlotWords.length===0){
+    slots.innerHTML='<span style="color:var(--text3);font-size:13px">Tippe die Woerter in der richtigen Reihenfolge</span>';
+  }else{
+    slots.innerHTML=buildSlotWords.map(s=>`<span class="sb-word in-slot" onclick="removeBuildWord('${s.idx}')">${s.word}</span>`).join('');
+  }
+}
+
+function removeBuildWord(idx){
+  buildSlotWords=buildSlotWords.filter(x=>x.idx!==idx);
+  document.querySelectorAll('.sb-bank .sb-word').forEach(b=>{if(b.dataset.idx===idx)b.classList.remove('in-slot')});
+  const slots=document.getElementById('sb-slots');
+  if(buildSlotWords.length===0)slots.innerHTML='<span style="color:var(--text3);font-size:13px">Tippe die Woerter</span>';
+  else slots.innerHTML=buildSlotWords.map(s=>`<span class="sb-word in-slot" onclick="removeBuildWord('${s.idx}')">${s.word}</span>`).join('');
+}
+
+function checkSentence(){
+  const s=buildItems[buildIdx];
+  const userAnswer=buildSlotWords.map(w=>w.word).join(' ');
+  const correct=s.es.join(' ');
+  state.totalAnswered++;
+  document.getElementById('sb-check').disabled=true;
+
+  if(norm(userAnswer)===norm(correct)){
+    document.getElementById('sb-slots').classList.add('correct-slots');
+    sessionCorrect++;state.totalCorrect++;addXP(20);sessionXP+=20;state.dailyDone++;
+    speak(correct);
+    document.getElementById('sb-feedback').innerHTML=`<div class="write-answer ok">Perfekt! &#127881;</div>`;
+  }else{
+    document.getElementById('sb-slots').classList.add('wrong-slots');
+    sessionWrong++;
+    document.getElementById('sb-feedback').innerHTML=`<div class="write-answer nok">Richtig: <strong>${correct}</strong></div>`;
+  }
+  buildIdx++;saveState();checkAchievements();setTimeout(renderBuild,2000);
+}
+
+// ============================================================
+// CONJUGATION
+// ============================================================
+let conjVerbs=[],conjIdx=0;
+
+function startConjugation(){
+  showScreen('conj');
+  // Mix presente and past tense for complete coverage
+  const presente=shuffle([...CONJUGATIONS]).slice(0,3);
+  const pasado=shuffle([...CONJUGATIONS_PAST]).slice(0,2);
+  conjVerbs=shuffle([...presente,...pasado]);
+  conjIdx=0;sessionCorrect=0;sessionWrong=0;sessionXP=0;renderConj();
+}
+
+function renderConj(){
+  if(conjIdx>=conjVerbs.length){
+    state.conjCompleted=(state.conjCompleted||0)+1;
+    saveState();checkAchievements();showResults();return;
+  }
+  const v=conjVerbs[conjIdx];
+  document.getElementById('conj-counter').textContent=`${conjIdx+1}/${conjVerbs.length}`;
+  document.getElementById('conj-progress').style.width=(conjIdx/conjVerbs.length*100)+'%';
+  document.getElementById('conj-word').textContent=v.inf;
+  document.getElementById('conj-de').textContent=v.de;
+  document.getElementById('conj-tense').textContent=v.tense||'Presente (Gegenwart)';
+  document.getElementById('conj-grid').innerHTML=PRONOUNS.map((p,i)=>
+    `<div class="conj-row"><div class="conj-pronoun">${p}</div><input class="conj-input" data-idx="${i}" placeholder="..." autocomplete="off" autocapitalize="off"></div>`
+  ).join('');
+  document.getElementById('conj-check').disabled=false;
+  document.getElementById('conj-check').textContent='Pruefen';
+  document.getElementById('conj-feedback').innerHTML='';
+  // Focus first input
+  setTimeout(()=>{const fi=document.querySelector('.conj-input');if(fi)fi.focus()},100);
+  // Tab through inputs
+  document.querySelectorAll('.conj-input').forEach((inp,i,all)=>{
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Enter'){e.preventDefault();if(i<all.length-1)all[i+1].focus();else checkConjugation()}
+      if(e.key==='Tab'&&!e.shiftKey&&i===all.length-1){e.preventDefault();checkConjugation()}
+    });
+  });
+}
+
+function checkConjugation(){
+  const v=conjVerbs[conjIdx];let allCorrect=true;let correct=0;
+  document.querySelectorAll('.conj-input').forEach((inp,i)=>{
+    inp.disabled=true;
+    if(norm(inp.value)===norm(v.forms[i])){
+      inp.classList.add('correct');correct++;
+    }else{
+      if(inp.value.trim()){inp.classList.add('wrong');allCorrect=false}
+      else{inp.classList.add('revealed')}
+      inp.value=v.forms[i];allCorrect=false;
+    }
+  });
+  state.totalAnswered+=6;state.totalCorrect+=correct;
+  sessionCorrect+=correct;sessionWrong+=(6-correct);
+  const xp=correct*5;addXP(xp);sessionXP+=xp;
+  if(allCorrect){state.dailyDone+=3;document.getElementById('conj-feedback').innerHTML='<div class="write-answer ok">Alle richtig! &#127881;</div>';speak(`Yo ${v.forms[0]}, tú ${v.forms[1]}`)}
+  else document.getElementById('conj-feedback').innerHTML='<div class="write-answer nok">Schau dir die Formen nochmal an</div>';
+  document.getElementById('conj-check').textContent='Weiter';
+  document.getElementById('conj-check').disabled=false;
+  document.getElementById('conj-check').onclick=()=>{conjIdx++;document.getElementById('conj-check').onclick=checkConjugation;renderConj()};
+  saveState();checkAchievements();
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResults(){
+  showScreen('results');
+  const total=sessionCorrect+sessionWrong;const acc=total>0?Math.round(sessionCorrect/total*100):0;
+  recordActivity();saveState();checkAchievements();
+  const icons=['&#128546;','&#128528;','&#128578;','&#128513;','&#129321;'];
+  const titles=['Weiter ueben!','Ganz okay!','Gut gemacht!','Super!','Perfekt!'];
+  const tier=acc>=95?4:acc>=80?3:acc>=60?2:acc>=40?1:0;
+  document.getElementById('results-icon').innerHTML=icons[tier];
+  document.getElementById('results-title').textContent=titles[tier];
+  document.getElementById('results-subtitle').textContent=currentMode==='sprint'?`${sprintScore} Punkte!`:`${sessionCorrect} von ${total} richtig`;
+  document.getElementById('results-xp').innerHTML=`+${sessionXP} XP &#9733;`;
+  document.getElementById('res-correct').textContent=sessionCorrect;
+  document.getElementById('res-wrong').textContent=sessionWrong;
+  document.getElementById('res-accuracy').textContent=acc+'%';
+  document.getElementById('results-again').onclick=()=>startMode(currentMode);
+  if(acc>=80)spawnConfetti();
+}
+
+// ============================================================
+// WORDS LIST
+// ============================================================
+let wordFilter='all';
+function renderWords(){
+  const tabs=document.getElementById('filter-tabs');
+  tabs.innerHTML=`<button class="filter-tab ${wordFilter==='all'?'active':''}" onclick="wordFilter='all';renderWords()">Alle</button>`;
+  for(const[k,c] of Object.entries(CATEGORIES))tabs.innerHTML+=`<button class="filter-tab ${wordFilter===k?'active':''}" onclick="wordFilter='${k}';renderWords()">${c.icon} ${c.name}</button>`;
+  filterWords();
+}
+function filterWords(){
+  const q=(document.getElementById('word-search')?.value||'').toLowerCase();
+  const list=document.getElementById('word-list');list.innerHTML='';let count=0;
+  WORDS.forEach((w,i)=>{
+    if(wordFilter!=='all'&&w.cat!==wordFilter)return;
+    if(q&&!w.de.toLowerCase().includes(q)&&!w.es.toLowerCase().includes(q))return;
+    count++;if(count>100)return;
+    const lvl=getWordLevel(i);
+    const item=document.createElement('div');item.className='word-item';
+    item.innerHTML=`<div class="word-mastery m${lvl}"></div><div class="word-de">${w.de}</div><div class="word-es">${w.es}</div><button class="word-speak" onclick="event.stopPropagation();speak('${w.es.replace(/'/g,"\\'")}')">&#128264;</button>`;
+    list.appendChild(item);
+  });
+  document.getElementById('words-total').textContent=count;
+}
+
+// ============================================================
+// PROFILE
+// ============================================================
+function renderProfile(){
+  const s=getStats();
+  document.getElementById('profile-level').textContent='Level '+state.level;
+  document.getElementById('profile-xp-fill').style.width=(state.xp%100)+'%';
+  document.getElementById('profile-xp-text').textContent=(state.xp%100)+' / 100 XP';
+  document.getElementById('p-streak').textContent=state.streak;
+  document.getElementById('p-sessions').textContent=state.sessions;
+  document.getElementById('p-total-xp').textContent=state.xp;
+  document.getElementById('p-convs').textContent=s.convsCompleted;
+  const bars=document.getElementById('mastery-bars');
+  const newCount=WORDS.length-Object.keys(state.wordProgress).length;
+  const levels=[
+    {name:'Neu',cls:'new',count:newCount},{name:'Lernen',cls:'learning',count:Object.values(state.wordProgress).filter(p=>p.level===1).length},
+    {name:'Bekannt',cls:'familiar',count:Object.values(state.wordProgress).filter(p=>p.level===2).length},
+    {name:'Sicher',cls:'known',count:Object.values(state.wordProgress).filter(p=>p.level===3).length},
+    {name:'Gemeistert',cls:'mastered',count:Object.values(state.wordProgress).filter(p=>p.level>=4).length},
+  ];
+  bars.innerHTML=levels.map(l=>`<div class="mastery-row"><div class="mastery-label">${l.name}</div><div class="mastery-bar"><div class="mastery-fill ${l.cls}" style="width:${l.count/WORDS.length*100}%"></div></div><div class="mastery-count">${l.count}</div></div>`).join('');
+  document.getElementById('achievements').innerHTML=ACHIEVEMENT_DEFS.map(a=>{
+    const u=state.achievements.includes(a.id);
+    return`<div class="achievement ${u?'unlocked':'locked'}"><div class="achievement-icon">${a.icon}</div><div class="achievement-name">${a.name}</div></div>`;
+  }).join('');
+}
+
+// ============================================================
+// TRANSLATION SENTENCES — multiple accepted answers per sentence
+// THIS is the core fluency builder: active production without help
+// ============================================================
+const TRANSLATIONS=[
+{de:"Ich lebe in Barcelona.",accept:["vivo en barcelona","yo vivo en barcelona"]},
+{de:"Wo ist die naechste Apotheke?",accept:["¿dónde está la farmacia más cercana?","dónde está la farmacia más cercana","¿dónde hay una farmacia cerca?","dónde hay una farmacia cerca"]},
+{de:"Ich moechte einen Kaffee mit Milch.",accept:["quiero un café con leche","me gustaría un café con leche","yo quiero un café con leche"]},
+{de:"Wie viel kostet das?",accept:["¿cuánto cuesta?","cuánto cuesta","¿cuánto cuesta esto?","cuánto cuesta esto"]},
+{de:"Ich bin aus Deutschland.",accept:["soy de alemania","yo soy de alemania"]},
+{de:"Kannst du mir helfen?",accept:["¿puedes ayudarme?","puedes ayudarme","¿me puedes ayudar?","me puedes ayudar"]},
+{de:"Ich spreche ein wenig Spanisch.",accept:["hablo un poco de español","yo hablo un poco de español","hablo poco español"]},
+{de:"Wir gehen morgen an den Strand.",accept:["mañana vamos a la playa","vamos a la playa mañana"]},
+{de:"Die Rechnung bitte.",accept:["la cuenta por favor","la cuenta, por favor"]},
+{de:"Ich verstehe nicht.",accept:["no entiendo","yo no entiendo","no lo entiendo"]},
+{de:"Wo ist die Toilette?",accept:["¿dónde está el baño?","dónde está el baño"]},
+{de:"Ich habe zwei Brueder.",accept:["tengo dos hermanos","yo tengo dos hermanos"]},
+{de:"Er arbeitet im Buero.",accept:["él trabaja en la oficina","trabaja en la oficina"]},
+{de:"Mir gefaellt Barcelona sehr.",accept:["me gusta mucho barcelona","me encanta barcelona","barcelona me gusta mucho"]},
+{de:"Ich muss morgen frueh aufstehen.",accept:["tengo que levantarme temprano mañana","mañana tengo que levantarme temprano","debo levantarme temprano mañana"]},
+{de:"Koennen Sie das bitte wiederholen?",accept:["¿puede repetir por favor?","puede repetir por favor","¿puede repetir, por favor?","¿puede repetirlo?"]},
+{de:"Ich bin muede.",accept:["estoy cansado","yo estoy cansado"]},
+{de:"Wir sehen uns morgen.",accept:["nos vemos mañana","hasta mañana","nos vemos mañana"]},
+{de:"Das Essen ist sehr lecker.",accept:["la comida está muy rica","la comida está muy buena","la comida es muy rica"]},
+{de:"Ich brauche ein Taxi.",accept:["necesito un taxi","yo necesito un taxi"]},
+{de:"Entschuldigung, ich bin verloren.",accept:["perdón, estoy perdido","perdone, estoy perdido","disculpe, estoy perdido"]},
+{de:"Meine Familie lebt in Deutschland.",accept:["mi familia vive en alemania"]},
+{de:"Ich arbeite im Marketing.",accept:["trabajo en marketing","yo trabajo en marketing","trabajo en el marketing"]},
+{de:"Hast du Zeit?",accept:["¿tienes tiempo?","tienes tiempo"]},
+{de:"Ich moechte bezahlen.",accept:["quiero pagar","me gustaría pagar","quisiera pagar"]},
+{de:"Es ist sehr heiss heute.",accept:["hace mucho calor hoy","hoy hace mucho calor"]},
+{de:"Sprechen Sie Englisch?",accept:["¿habla inglés?","habla inglés","¿habla usted inglés?","¿hablas inglés?"]},
+{de:"Ich kenne Barcelona gut.",accept:["conozco barcelona bien","conozco bien barcelona","yo conozco bien barcelona"]},
+{de:"Wann faehrt der naechste Zug?",accept:["¿cuándo sale el próximo tren?","cuándo sale el próximo tren","¿a qué hora sale el próximo tren?"]},
+{de:"Ich habe Hunger.",accept:["tengo hambre","yo tengo hambre"]},
+{de:"Gestern war ich am Strand.",accept:["ayer estuve en la playa","ayer fui a la playa"]},
+{de:"Was machst du beruflich?",accept:["¿a qué te dedicas?","a qué te dedicas","¿en qué trabajas?","en qué trabajas"]},
+{de:"Mir gefaellt die spanische Kultur.",accept:["me gusta la cultura española","me encanta la cultura española"]},
+{de:"Ich lerne seit drei Monaten Spanisch.",accept:["aprendo español desde hace tres meses","estudio español desde hace tres meses","llevo tres meses aprendiendo español"]},
+{de:"Koennen wir uns morgen treffen?",accept:["¿podemos vernos mañana?","podemos vernos mañana","¿podemos quedar mañana?","podemos quedar mañana"]},
+{de:"Die Leute hier sind sehr nett.",accept:["la gente aquí es muy simpática","la gente aquí es muy amable","la gente de aquí es muy simpática"]},
+{de:"Ich suche ein gutes Restaurant.",accept:["busco un buen restaurante","estoy buscando un buen restaurante"]},
+{de:"Es tut mir leid, ich bin spaet.",accept:["lo siento, llego tarde","perdón, llego tarde","lo siento, he llegado tarde"]},
+{de:"Ich wohne in einer Wohnung.",accept:["vivo en un piso","yo vivo en un piso","vivo en un apartamento"]},
+{de:"Wie komme ich zum Flughafen?",accept:["¿cómo llego al aeropuerto?","cómo llego al aeropuerto","¿cómo puedo llegar al aeropuerto?"]},
+// Vergangenheit
+{de:"Gestern habe ich Paella gegessen.",accept:["ayer comí paella","ayer he comido paella"]},
+{de:"Wir sind letzte Woche angekommen.",accept:["llegamos la semana pasada","hemos llegado la semana pasada"]},
+{de:"Ich habe drei Jahre in Madrid gelebt.",accept:["viví tres años en madrid","he vivido tres años en madrid"]},
+// Zukunft (ir+a+inf)
+{de:"Morgen werde ich zum Strand gehen.",accept:["mañana voy a ir a la playa","mañana iré a la playa"]},
+{de:"Was wirst du am Wochenende machen?",accept:["¿qué vas a hacer el fin de semana?","qué vas a hacer el fin de semana","¿qué harás el fin de semana?"]},
+{de:"Wir werden zusammen essen gehen.",accept:["vamos a ir a comer juntos","vamos a comer juntos","iremos a comer juntos"]},
+// Alltag Barcelona
+{de:"Die U-Bahn ist schneller als der Bus.",accept:["el metro es más rápido que el autobús","el metro es más rápido que el bus"]},
+{de:"Ich gehe jeden Morgen joggen.",accept:["voy a correr todas las mañanas","corro todas las mañanas","salgo a correr cada mañana"]},
+{de:"Mein Nachbar ist sehr freundlich.",accept:["mi vecino es muy amable","mi vecino es muy simpático"]},
+{de:"Ich muss noch einkaufen gehen.",accept:["tengo que ir a comprar todavía","todavía tengo que ir a comprar","aún tengo que ir a comprar"]},
+// Meinungen und Gefuehle
+{de:"Ich finde das sehr interessant.",accept:["me parece muy interesante","lo encuentro muy interesante","creo que es muy interesante"]},
+{de:"Ich bin froh dich zu sehen.",accept:["me alegro de verte","me alegra verte"]},
+{de:"Das Wetter ist heute wunderschoen.",accept:["el tiempo está muy bonito hoy","hoy hace un tiempo precioso","el clima hoy es muy bonito"]},
+{de:"Koennen Sie langsamer sprechen?",accept:["¿puede hablar más despacio?","puede hablar más despacio","¿puedes hablar más despacio?"]},
+];
+
+// ============================================================
+// TRANSLATE MODE — Free sentence production (THE key to fluency)
+// ============================================================
+let trItems=[],trIdx=0;
+
+function startTranslate(){
+  showScreen('translate');
+  trItems=shuffle([...TRANSLATIONS]).slice(0,12);
+  trIdx=0;sessionCorrect=0;sessionWrong=0;sessionXP=0;
+  renderTranslate();
+}
+
+function renderTranslate(){
+  if(trIdx>=trItems.length){showResults();return}
+  const t=trItems[trIdx];
+  document.getElementById('tr-counter').textContent=`${trIdx+1}/${trItems.length}`;
+  document.getElementById('tr-progress').style.width=(trIdx/trItems.length*100)+'%';
+  document.getElementById('tr-sentence').textContent=t.de;
+  document.getElementById('tr-tip').textContent='Schreibe den ganzen Satz auf Spanisch';
+  const inp=document.getElementById('tr-input');
+  inp.value='';inp.className='tr-textarea';inp.disabled=false;
+  document.getElementById('tr-submit').disabled=false;
+  document.getElementById('tr-feedback').innerHTML='';
+  setTimeout(()=>inp.focus(),100);
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&document.getElementById('screen-translate').classList.contains('active')){
+    e.preventDefault();const inp=document.getElementById('tr-input');if(!inp.disabled)checkTranslation();
+  }
+});
+
+function checkTranslation(){
+  const t=trItems[trIdx];
+  const inp=document.getElementById('tr-input');
+  const answer=inp.value.trim();
+  if(!answer)return;
+  inp.disabled=true;
+  document.getElementById('tr-submit').disabled=true;
+  state.totalAnswered++;
+
+  const n=s=>s.toLowerCase().replace(/[¿¡!?.,;:'"()…\-]/g,'').replace(/\s+/g,' ').trim();
+  const userNorm=n(answer);
+  const isExact=t.accept.some(a=>n(a)===userNorm);
+
+  // Fuzzy: allow if >80% of words match any accepted answer
+  let isFuzzy=false;
+  if(!isExact){
+    const userWords=userNorm.split(' ');
+    for(const accepted of t.accept){
+      const accWords=n(accepted).split(' ');
+      const matches=userWords.filter(w=>accWords.includes(w)).length;
+      const ratio=matches/Math.max(accWords.length,userWords.length);
+      if(ratio>=0.8&&userWords.length>=accWords.length-1){isFuzzy=true;break}
+    }
+  }
+
+  const bestAnswer=t.accept[0];
+  if(isExact){
+    inp.className='tr-textarea correct';
+    sessionCorrect++;state.totalCorrect++;
+    const xp=25;sessionXP+=xp;addXP(xp);state.dailyDone++;
+    speak(answer);
+    document.getElementById('tr-feedback').innerHTML=`<div class="tr-comparison ok"><div class="tr-correct">Perfekt! &#127881;</div></div>`;
+  }else if(isFuzzy){
+    inp.className='tr-textarea correct';
+    sessionCorrect++;state.totalCorrect++;
+    const xp=18;sessionXP+=xp;addXP(xp);state.dailyDone++;
+    speak(bestAnswer);
+    document.getElementById('tr-feedback').innerHTML=`<div class="tr-comparison ok"><div class="tr-yours">Deine Antwort: ${answer}</div><div class="tr-correct">Fast perfekt! Ideal: ${bestAnswer}</div><div class="tr-accept">Deine Version war verstaendlich &#128077;</div></div>`;
+  }else{
+    inp.className='tr-textarea wrong';
+    sessionWrong++;
+    speak(bestAnswer);
+    addToMistakeBank(bestAnswer,answer);
+    document.getElementById('tr-feedback').innerHTML=`<div class="tr-comparison nok"><div class="tr-yours">Deine Antwort: ${answer}</div><div class="tr-correct">Richtig: ${bestAnswer}</div>${t.accept.length>1?`<div class="tr-accept">Auch akzeptiert: ${t.accept.slice(1,3).join(' / ')}</div>`:''}</div>`;
+  }
+  trIdx++;saveState();checkAchievements();
+  setTimeout(renderTranslate,2500);
+}
+
+// ============================================================
+// LISTEN MODE — Hear Spanish, write German translation
+// ============================================================
+let listenItems=[],listenIdx=0,listenSpeed=0.7;
+
+function startListen(){
+  showScreen('listen');
+  listenItems=shuffle(WORDS.filter(w=>w.ex.length>5)).slice(0,15);
+  listenIdx=0;sessionCorrect=0;sessionWrong=0;sessionXP=0;
+  renderListen();
+}
+
+function renderListen(){
+  if(listenIdx>=listenItems.length){showResults();return}
+  document.getElementById('listen-counter').textContent=`${listenIdx+1}/${listenItems.length}`;
+  document.getElementById('listen-progress').style.width=(listenIdx/listenItems.length*100)+'%';
+  const inp=document.getElementById('listen-input');
+  inp.value='';inp.className='write-input';inp.disabled=false;
+  document.getElementById('listen-submit').disabled=false;
+  document.getElementById('listen-feedback').innerHTML='';
+  document.getElementById('listen-prompt').textContent='Schreibe den gehoerten Satz auf Spanisch.';
+  setTimeout(()=>{playListenWord();inp.focus()},400);
+}
+
+function playListenWord(){
+  if(!('speechSynthesis' in window))return;
+  const w=listenItems[listenIdx];
+  const u=new SpeechSynthesisUtterance(w.ex);
+  u.lang='es-ES';u.rate=listenSpeed;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+
+function setListenSpeed(speed,btn){
+  listenSpeed=speed;
+  document.querySelectorAll('.listen-speed button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  playListenWord();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('screen-listen').classList.contains('active')){
+    const inp=document.getElementById('listen-input');if(!inp.disabled)checkListenAnswer();
+  }
+});
+
+function checkListenAnswer(){
+  const w=listenItems[listenIdx];
+  const inp=document.getElementById('listen-input');
+  const answer=inp.value.trim();
+  if(!answer)return;
+  inp.disabled=true;
+  document.getElementById('listen-submit').disabled=true;
+  state.totalAnswered++;
+
+  const n=s=>s.toLowerCase().replace(/[¿¡!?.,;:'"()…\-]/g,'').replace(/\s+/g,' ').trim();
+  const correctSentence=w.ex;
+  const userNorm=n(answer);
+  const correctNorm=n(correctSentence);
+
+  // Check: exact match to the full sentence
+  const isExact=userNorm===correctNorm;
+
+  // Fuzzy: word-level overlap (dictation allows small errors)
+  let fuzzyScore=0;
+  if(!isExact){
+    const uw=userNorm.split(' ');
+    const cw=correctNorm.split(' ');
+    const matches=cw.filter(w=>uw.includes(w)).length;
+    fuzzyScore=matches/cw.length;
+  }
+
+  if(isExact){
+    inp.className='write-input correct';
+    sessionCorrect++;state.totalCorrect++;addXP(20);sessionXP+=20;state.dailyDone++;
+    document.getElementById('listen-feedback').innerHTML=`<div class="write-answer ok">Perfekt! &#127911;</div>`;
+  }else if(fuzzyScore>=0.7){
+    inp.className='write-input correct';
+    sessionCorrect++;state.totalCorrect++;addXP(12);sessionXP+=12;state.dailyDone++;
+    document.getElementById('listen-feedback').innerHTML=`<div class="write-answer ok">Fast! &#128077;<br>Richtig: "${correctSentence}"</div>`;
+  }else if(fuzzyScore>=0.4){
+    inp.className='write-input wrong';
+    sessionWrong++;
+    document.getElementById('listen-feedback').innerHTML=`<div class="write-answer nok">Teilweise richtig.<br>Der Satz war: "${correctSentence}"<br>(${w.de})</div>`;
+    addToMistakeBank(w.es,answer);
+  }else{
+    inp.className='write-input wrong';
+    sessionWrong++;
+    document.getElementById('listen-feedback').innerHTML=`<div class="write-answer nok">Der Satz war: "${correctSentence}"<br>Bedeutung: ${w.de}</div>`;
+    addToMistakeBank(w.es,answer);
+  }
+  listenIdx++;saveState();checkAchievements();
+  setTimeout(renderListen,2500);
+}
+
+// ============================================================
+// DAILY SESSION — Guided learning flow
+// ============================================================
+function startDailySession(){
+  // Smart daily session: Review → Translate → Conversation
+  // Step 1: SRS Review (due words)
+  const due=getDueWords();
+  if(due.length>=5){
+    currentMode='learn';selectedCategory=null;
+    sessionWords=shuffle(due.slice(0,10)).map(i=>({...WORDS[i],idx:i}));
+    sessionIdx=0;sessionCorrect=0;sessionWrong=0;sessionXP=0;
+    state.sessions++;saveState();
+    // After results, chain to translate
+    const origShowResults=showResults;
+    startLearn();
+    return;
+  }
+  // If no review needed, go straight to translate
+  startMode('translate');
+}
+
+// ============================================================
+// PAST TENSE CONJUGATIONS — Pretérito Perfecto
+// ============================================================
+const CONJUGATIONS_PAST=[
+{inf:"ser",de:"sein (war)",tense:"Pretérito Indefinido",forms:["fui","fuiste","fue","fuimos","fuisteis","fueron"]},
+{inf:"estar",de:"sein/war (Zustand)",tense:"Pretérito Indefinido",forms:["estuve","estuviste","estuvo","estuvimos","estuvisteis","estuvieron"]},
+{inf:"tener",de:"haben (hatte)",tense:"Pretérito Indefinido",forms:["tuve","tuviste","tuvo","tuvimos","tuvisteis","tuvieron"]},
+{inf:"hacer",de:"machen (machte)",tense:"Pretérito Indefinido",forms:["hice","hiciste","hizo","hicimos","hicisteis","hicieron"]},
+{inf:"ir",de:"gehen (ging)",tense:"Pretérito Indefinido",forms:["fui","fuiste","fue","fuimos","fuisteis","fueron"]},
+{inf:"poder",de:"koennen (konnte)",tense:"Pretérito Indefinido",forms:["pude","pudiste","pudo","pudimos","pudisteis","pudieron"]},
+{inf:"decir",de:"sagen (sagte)",tense:"Pretérito Indefinido",forms:["dije","dijiste","dijo","dijimos","dijisteis","dijeron"]},
+{inf:"venir",de:"kommen (kam)",tense:"Pretérito Indefinido",forms:["vine","viniste","vino","vinimos","vinisteis","vinieron"]},
+{inf:"hablar",de:"sprechen (sprach)",tense:"Pretérito Indefinido",forms:["hablé","hablaste","habló","hablamos","hablasteis","hablaron"]},
+{inf:"comer",de:"essen (ass)",tense:"Pretérito Indefinido",forms:["comí","comiste","comió","comimos","comisteis","comieron"]},
+];
+
+// ============================================================
+// MISTAKE BANK — errors come back aggressively
+// ============================================================
+function addToMistakeBank(correctAnswer,userAnswer){
+  if(!state.mistakeBank)state.mistakeBank=[];
+  state.mistakeBank.push({correct:correctAnswer,user:userAnswer,date:Date.now()});
+  if(state.mistakeBank.length>50)state.mistakeBank=state.mistakeBank.slice(-50);
+  saveState();
+}
+
+function getMistakeWords(){
+  if(!state.mistakeBank||!state.mistakeBank.length)return[];
+  // Find word indices that match mistakes
+  const mistakes=[];
+  state.mistakeBank.forEach(m=>{
+    const n=s=>s.toLowerCase().replace(/[¿¡!?.,;:'"()…\-]/g,'').trim();
+    const idx=WORDS.findIndex(w=>n(w.es)===n(m.correct)||n(w.de)===n(m.correct));
+    if(idx>=0&&!mistakes.includes(idx))mistakes.push(idx);
+  });
+  return mistakes;
+}
+
+function startMistakeDrill(){
+  currentMode='write';selectedCategory=null;
+  const mistakes=getMistakeWords();
+  if(mistakes.length===0){showToast('Keine Fehler zum Wiederholen!');return}
+  sessionWords=shuffle(mistakes.slice(0,15)).map(i=>({...WORDS[i],idx:i}));
+  sessionIdx=0;sessionCorrect=0;sessionWrong=0;sessionXP=0;
+  state.sessions++;saveState();
+  startWrite();
+  // Clear practiced mistakes
+  state.mistakeBank=state.mistakeBank.filter(m=>Date.now()-m.date<86400000*3); // Keep last 3 days
+  saveState();
+}
+
+// Inject mistake words into session word selection
+const _origGetSessionWords=getSessionWords;
+getSessionWords=function(cat){
+  const base=_origGetSessionWords(cat);
+  // Add mistake words with higher priority
+  const mistakes=getMistakeWords();
+  const mistakeWords=mistakes.slice(0,5).map(i=>({...WORDS[i],idx:i})).filter(w=>!base.find(b=>b.idx===w.idx));
+  return shuffle([...mistakeWords,...base]).slice(0,Math.max(base.length,15));
+};
+
+// ============================================================
+// 4-WEEK CURRICULUM
+// ============================================================
+// ============================================================
+// 8-WEEK CURRICULUM — wissenschaftlich realistisch
+// Basis: 10-12 neue Woerter/Tag = ~75/Woche bei 15-20 Min/Tag
+// Quellen: Nation (2001) — 8-12 Woerter/Tag optimal
+// Krashen i+1 — Input leicht ueber aktuellem Level
+// Pimsleur — Wiederholung in zunehmenden Intervallen
+// ============================================================
+const CURRICULUM=[
+  {week:1,name:"Erste Schritte",focus:"60 Ueberlebenswoerter: Begruessungen, Zahlen, Pronomen + ser/estar/tener im Presente. Ziel: Bestellen, Begruessen, Danken.",
+   daily:"~10 neue Woerter + 1 Konjugation + 1 Dialog",
+   tasks:[
+     {icon:"&#128218;",label:"10 Woerter pro Tag lernen (Karteikarten)",mode:"learn"},
+     {icon:"&#128300;",label:"ser + estar konjugieren",mode:"conj"},
+     {icon:"&#128172;",label:"Dialog: Im Café bestellen",mode:"conv"},
+     {icon:"&#127911;",label:"5 Min Zuhoeren (langsam)",mode:"listen"},
+   ]},
+  {week:2,name:"Ueberleben",focus:"Auf 120 Woerter kommen: Essen, Richtungen, Basis-Verben. + tener/ir/querer. Ziel: Im Restaurant klarkommen.",
+   daily:"~10 neue Woerter + 1 Konjugation + Uebersetzen starten",
+   tasks:[
+     {icon:"&#128218;",label:"Auf 120 Woerter kommen",mode:"learn"},
+     {icon:"&#128300;",label:"tener, ir, querer konjugieren",mode:"conj"},
+     {icon:"&#128221;",label:"5 einfache Saetze uebersetzen",mode:"translate"},
+     {icon:"&#128172;",label:"Dialog: Restaurant + Weg fragen",mode:"conv"},
+   ]},
+  {week:3,name:"Grundwortschatz",focus:"Auf 180 Woerter: Adjektive, Haus, Familie. + poder/hablar/comer. Ziel: Dich vorstellen und Small Talk fuehren.",
+   daily:"~10 Woerter + Satzbau starten + Dialoge frei tippen",
+   tasks:[
+     {icon:"&#128218;",label:"Auf 180 Woerter kommen",mode:"learn"},
+     {icon:"&#128295;",label:"10 Saetze bauen",mode:"build"},
+     {icon:"&#128172;",label:"Dialog: Vorstellen auf Party",mode:"conv"},
+     {icon:"&#128300;",label:"poder, hablar, comer konjugieren",mode:"conj"},
+     {icon:"&#127911;",label:"10 Min Zuhoeren (langsam)",mode:"listen"},
+   ]},
+  {week:4,name:"Alltagsgespraeche",focus:"Auf 240 Woerter: Arbeit, Stadt, Adverbien. + 10 Verben sicher. Ziel: Ueber deinen Alltag sprechen koennen.",
+   daily:"~10 Woerter + taeglich 2 Uebersetzungen + Fehlerbank leeren",
+   tasks:[
+     {icon:"&#128218;",label:"Auf 240 Woerter kommen",mode:"learn"},
+     {icon:"&#128221;",label:"10 Saetze frei uebersetzen",mode:"translate"},
+     {icon:"&#128172;",label:"4 Dialoge frei tippen",mode:"conv"},
+     {icon:"&#9999;&#65039;",label:"Lueckentexte ohne Fehler",mode:"cloze"},
+     {icon:"&#128300;",label:"10 Verben Presente sicher",mode:"conj"},
+   ]},
+  {week:5,name:"Vergangenheit",focus:"Auf 300 Woerter + Preterito Indefinido fuer 5 Verben. Ziel: Erzaehlen was gestern passiert ist.",
+   daily:"~10 Woerter + Vergangenheitsformen + laengere Uebersetzungen",
+   tasks:[
+     {icon:"&#128218;",label:"Auf 300 Woerter kommen",mode:"learn"},
+     {icon:"&#128300;",label:"5 Verben in der Vergangenheit",mode:"conj"},
+     {icon:"&#128221;",label:"15 Saetze uebersetzen (auch Vergangenheit)",mode:"translate"},
+     {icon:"&#127911;",label:"Zuhoeren auf Normal-Tempo",mode:"listen"},
+   ]},
+  {week:6,name:"Konversation",focus:"Auf 360 Woerter. Alle Dialoge frei tippen ohne Hinweis. 10 Verben in 2 Zeiten. Ziel: 3-4 Saetze am Stueck frei sprechen.",
+   daily:"~10 Woerter + taeglich Uebersetzen + Fehlerbank aggressiv",
+   tasks:[
+     {icon:"&#128218;",label:"Auf 360 Woerter kommen",mode:"learn"},
+     {icon:"&#128172;",label:"Alle Dialoge ohne Hinweis",mode:"conv"},
+     {icon:"&#128221;",label:"20 Saetze frei uebersetzen",mode:"translate"},
+     {icon:"&#128300;",label:"10 Verben in Presente + Preterito",mode:"conj"},
+   ]},
+  {week:7,name:"Ausbau",focus:"Auf 430 Woerter. Zuhoeren auf Schnell. Uebersetzen mit >80% Trefferquote. Ziel: Fliessender Small Talk.",
+   daily:"~10 Woerter + freie Produktion als Schwerpunkt",
+   tasks:[
+     {icon:"&#128218;",label:"Auf 430 Woerter kommen",mode:"learn"},
+     {icon:"&#127911;",label:"Zuhoeren auf Schnell verstehen",mode:"listen"},
+     {icon:"&#128221;",label:"30 Saetze uebersetzen (>80%)",mode:"translate"},
+     {icon:"&#128172;",label:"Dialoge fehlerfrei",mode:"conv"},
+   ]},
+  {week:8,name:"Fliessend",focus:"Alle 500 Woerter. 20 Verben in 2 Zeiten. Fehlerbank leer. Ziel: Alltagsgespraeche auf Spanisch fuehren.",
+   daily:"Wiederholen, produzieren, zuhoeren — alles kombiniert",
+   tasks:[
+     {icon:"&#128218;",label:"Alle 500 Woerter gelernt",mode:"learn"},
+     {icon:"&#128221;",label:"40 Saetze frei uebersetzen",mode:"translate"},
+     {icon:"&#128172;",label:"Alle Dialoge fehlerfrei + frei",mode:"conv"},
+     {icon:"&#128300;",label:"20 Verben in 2 Zeiten perfekt",mode:"conj"},
+     {icon:"&#127911;",label:"Zuhoeren auf Schnell fehlerfrei",mode:"listen"},
+   ]},
+];
+
+function getCurrentWeek(){
+  if(!state.firstSessionDate){state.firstSessionDate=getToday();saveState()}
+  const days=daysBetween(state.firstSessionDate,getToday());
+  return Math.min(CURRICULUM.length,Math.floor(days/7)+1);
+}
+
+function renderWeekPlan(){
+  const week=getCurrentWeek();
+  const plan=CURRICULUM[week-1];
+  const s=getStats();
+  const totalDays=CURRICULUM.length*7;
+  const currentDay=daysBetween(state.firstSessionDate||getToday(),getToday())+1;
+  let html=`<div class="week-plan">`;
+  html+=`<div class="week-plan-header"><h4>Woche ${week}/${CURRICULUM.length}: ${plan.name}</h4><span class="week-badge">Tag ${currentDay}/${totalDays}</span></div>`;
+  html+=`<div class="week-plan-focus">${plan.focus}</div>`;
+  html+=`<div style="font-size:11px;color:var(--text3);margin-bottom:8px;font-style:italic">${plan.daily}</div>`;
+  html+=`<div class="week-plan-tasks">`;
+  plan.tasks.forEach(t=>{
+    html+=`<div class="week-task" onclick="startMode('${t.mode}')"><span class="week-task-icon">${t.icon}</span>${t.label}</div>`;
+  });
+  html+=`</div></div>`;
+  return html;
+}
+
+// ============================================================
+// GRAMMAR QUICK REFERENCE
+// ============================================================
+const GRAMMAR_PATTERNS=[
+  {title:"SER vs ESTAR",rule:"SER = Identitaet (wer/was bin ich). ESTAR = Zustand/Ort (wie/wo bin ich).",
+   examples:["<strong>Soy</strong> alemán (Ich <strong>bin</strong> Deutscher — Identitaet)","<strong>Estoy</strong> cansado (Ich <strong>bin</strong> muede — Zustand)","<strong>Estoy</strong> en Barcelona (Ich <strong>bin</strong> in Barcelona — Ort)"]},
+  {title:"GUSTAR (gefallen)",rule:"Wörtlich: 'Es gefällt mir'. Subjekt und Objekt sind vertauscht vs. Deutsch.",
+   examples:["<strong>Me gusta</strong> el café (Mir gefaellt der Kaffee)","<strong>Me gustan</strong> los perros (Mir gefallen die Hunde)","<strong>Te gusta</strong> Barcelona? (Gefaellt dir Barcelona?)"]},
+  {title:"IR + A + Infinitiv (Zukunft)",rule:"Die einfachste Art, ueber die Zukunft zu sprechen. Wie 'going to' im Englischen.",
+   examples:["<strong>Voy a</strong> comer (Ich werde essen)","<strong>Vamos a</strong> ir a la playa (Wir werden zum Strand gehen)","<strong>Va a</strong> llover (Es wird regnen)"]},
+  {title:"TENER QUE + Infinitiv (muessen)",rule:"'Tener que' + Verb = muessen. Die wichtigste Konstruktion fuer Pflichten.",
+   examples:["<strong>Tengo que</strong> irme (Ich muss gehen)","<strong>Tienes que</strong> estudiar (Du musst lernen)","<strong>Tenemos que</strong> hablar (Wir muessen reden)"]},
+  {title:"Verneinung: NO vor dem Verb",rule:"Einfach 'no' vor das konjugierte Verb setzen. Fertig.",
+   examples:["<strong>No</strong> entiendo (Ich verstehe nicht)","<strong>No</strong> hablo español (Ich spreche kein Spanisch)","<strong>No</strong> tengo tiempo (Ich habe keine Zeit)"]},
+  {title:"Fragen: Gleiche Wortstellung!",rule:"Im Spanischen aendert sich die Wortstellung bei Fragen NICHT. Nur Intonation + ¿?",
+   examples:["¿<strong>Hablas</strong> español? (Sprichst du Spanisch?)","¿<strong>Tienes</strong> tiempo? (Hast du Zeit?)","¿<strong>Dónde</strong> vives? (Wo wohnst du?)"]},
+];
+
+function renderGrammar(){
+  return GRAMMAR_PATTERNS.map(g=>`<div class="grammar-card"><h4>${g.title}</h4><div class="gr-rule">${g.rule}</div><div class="gr-examples">${g.examples.map(e=>`<div class="gr-ex">${e}</div>`).join('')}</div></div>`).join('');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadState();renderHome();
+</script>
+</body>
+</html>
